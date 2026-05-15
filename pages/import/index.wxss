@@ -1,0 +1,157 @@
+/**pages/import/index.wxss **/
+
+.page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  padding-bottom: var(--space-4);
+}
+
+/* ═══════════ 引导条 ═══════════ */
+.intro-bar {
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-3);
+  background: var(--color-accent-bg);
+  border-radius: var(--radius-md);
+  border-left: 6rpx solid var(--color-accent);
+}
+.intro-bar__text {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+
+/* ═══════════ 数据卡片 ═══════════ */
+.data-card {
+  margin: 0 var(--space-3) var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.data-card__head {
+  display: flex;
+  align-items: center;
+  padding: var(--space-3);
+  gap: var(--space-3);
+}
+
+.data-card__icon-wrap {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.data-card__icon-wrap--projects { background: #eef2ff; }
+.data-card__icon-wrap--orders   { background: #ecfdf5; }
+.data-card__icon-wrap--costs    { background: #fef3c7; }
+
+.data-card__info { flex: 1; min-width: 0; }
+.data-card__title {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+.data-card__subtitle {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-accent-strong);
+  margin-top: 2rpx;
+  font-weight: 500;
+}
+.data-card__subtitle--muted {
+  color: var(--color-text-tertiary);
+}
+
+/* 状态指示 */
+.data-card__status {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  flex-shrink: 0;
+}
+.data-card__dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+.data-card__dot--on {
+  background: var(--color-green);
+}
+.data-card__status-text {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+/* 预览列表 */
+.data-card__list {
+  border-top: 1rpx solid var(--color-border-light);
+  padding: var(--space-2) var(--space-3);
+}
+.data-card__list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8rpx 0;
+}
+.data-card__list-name {
+  font-size: var(--text-xs);
+  color: var(--color-text-primary);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: var(--space-2);
+}
+.data-card__list-extra {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  flex-shrink: 0;
+  max-width: 240rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 操作栏 */
+.data-card__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-top: 1rpx solid var(--color-border-light);
+}
+.data-card__btn {
+  font-size: var(--text-xs) !important;
+  font-weight: 600 !important;
+  color: #fff !important;
+  padding: 10rpx var(--space-4) !important;
+  border-radius: var(--radius-full) !important;
+  line-height: 1.4 !important;
+  border: none !important;
+  margin: 0 !important;
+}
+.data-card__btn--projects { background: #4f46e5 !important; }
+.data-card__btn--orders   { background: var(--color-accent) !important; }
+.data-card__btn--costs    { background: var(--color-amber) !important; }
+.data-card__btn[disabled] { opacity: 0.45; }
+
+.data-card__clear-text {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  padding: var(--space-1);
+}
+
+/* ═══════════ 全部清除 ═══════════ */
+.clear-bar {
+  text-align: center;
+  padding: var(--space-3);
+}
+.clear-bar text {
+  font-size: var(--text-xs);
+  color: var(--color-red);
+}

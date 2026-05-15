@@ -1,0 +1,58 @@
+<!--pages/orders/detail.wxml — 待做工单详情-->
+<view class="detail-page">
+
+  <!-- 自定义导航栏 -->
+  <cu-custom bgColor="bg-white" isBack="{{true}}">
+    <view slot="content" style="color:#131a26;">工单详情</view>
+  </cu-custom>
+
+  <view class="cu-load loading" wx:if="{{loading}}"></view>
+
+  <block wx:elif="{{order}}">
+    <view class="detail-content">
+    <!-- 状态横幅 -->
+    <view class="detail-status">
+      <image class="icon--xl" src="/icons/clipboard.svg" mode="aspectFit" />
+      <text class="detail-status__text">状态: {{order.status || '未分类'}}</text>
+    </view>
+
+    <!-- 标题 -->
+    <view class="detail-hero">
+      <text class="detail-hero__title">{{order.orderName}}</text>
+      <text class="detail-hero__subtitle">{{order.deviceType || '未分类'}} · {{order.quantity || 0}} 台</text>
+    </view>
+
+    <!-- 基本信息 -->
+    <view class="detail-section">
+      <text class="detail-section__title">基本信息</text>
+      <view class="detail-fields">
+        <view class="detail-field" wx:for="{{basicFields}}" wx:key="label">
+          <text class="detail-field__label">{{item.label}}</text>
+          <text class="detail-field__value">{{item.value}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 施工信息 -->
+    <view class="detail-section">
+      <text class="detail-section__title">施工信息</text>
+      <view class="detail-fields">
+        <view class="detail-field" wx:for="{{techFields}}" wx:key="label">
+          <text class="detail-field__label">{{item.label}}</text>
+          <text class="detail-field__value">{{item.value}}</text>
+        </view>
+      </view>
+    </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="empty-state">
+      <image class="icon--2xl" src="/icons/file.svg" mode="aspectFit" />
+      <text class="empty-state__title">工单不存在</text>
+      <text class="empty-state__desc">该工单可能已被删除或归档</text>
+    </view>
+  </block>
+
+  <ai-assistant />
+</view>

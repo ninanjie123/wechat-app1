@@ -1,0 +1,111 @@
+<!--pages/projects/list.wxml — 工程编号查询-->
+<view class="page">
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-bar__input">
+      <image class="icon--sm" src="/icons/search.svg" mode="aspectFit" />
+      <input
+        placeholder="搜索需求单号、客户名称、网元号..."
+        value="{{keyword}}" bindinput="onSearchInput" confirm-type="search"
+        adjust-position="{{false}}"
+      />
+      <view class="search-bar__clear" wx:if="{{keyword}}" bindtap="onClearKeyword">
+        <image class="icon--xs" src="/icons/close.svg" mode="aspectFit" />
+      </view>
+    </view>
+    <view class="search-bar__filter {{showFilter ? 'search-bar__filter--active' : ''}}" bindtap="onToggleFilter">
+      <image class="icon--sm" src="/icons/close.svg" mode="aspectFit" wx:if="{{showFilter}}" />
+      <image class="icon--sm" src="/icons/menu.svg" mode="aspectFit" wx:else />
+    </view>
+  </view>
+
+  <!-- 工程编号快速导航 -->
+  <scroll-view class="quick-nav" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="quick-nav__item {{filterProjectNo === '' ? 'quick-nav__item--active' : ''}}" data-value="" bindtap="onSelectProjectNo">全部</view>
+    <view
+      class="quick-nav__item {{filterProjectNo === item ? 'quick-nav__item--active' : ''}}"
+      wx:for="{{projectNos}}" wx:key="*this"
+      data-value="{{item}}" bindtap="onSelectProjectNo"
+    >{{item || '无编号'}}</view>
+  </scroll-view>
+
+  <!-- 筛选面板 -->
+  <view class="filter-panel" wx:if="{{showFilter}}">
+    <text class="filter-panel__label">安装类型</text>
+    <view class="filter-chips">
+      <view class="filter-chip {{filterInstallType === item ? 'filter-chip--active' : ''}}"
+        wx:for="{{installTypes}}" wx:key="*this"
+        data-field="filterInstallType" data-value="{{item}}" bindtap="onFilterChange"
+      >{{item}}</view>
+    </view>
+    <text class="filter-panel__label">设备型号</text>
+    <view class="filter-chips">
+      <view class="filter-chip {{filterDeviceModel === item ? 'filter-chip--active' : ''}}"
+        wx:for="{{deviceModels}}" wx:key="*this"
+        data-field="filterDeviceModel" data-value="{{item}}" bindtap="onFilterChange"
+      >{{item}}</view>
+    </view>
+    <text class="filter-panel__label">板卡类型</text>
+    <view class="filter-chips">
+      <view class="filter-chip {{filterBoardType === item ? 'filter-chip--active' : ''}}"
+        wx:for="{{boardTypes}}" wx:key="*this"
+        data-field="filterBoardType" data-value="{{item}}" bindtap="onFilterChange"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 结果计数 -->
+  <view class="result-count" wx:if="{{!loading}}">
+    <text>共 {{projects.length}} 条记录</text>
+  </view>
+
+  <!-- Loading / Empty / List -->
+  <scroll-view class="list-area" scroll-y>
+    <view class="cu-load loading" wx:if="{{loading}}"></view>
+
+    <view class="empty-state" wx:elif="{{projects.length === 0}}">
+      <image class="icon--2xl" src="/icons/folder.svg" mode="aspectFit" />
+      <text class="empty-state__title">暂无匹配记录</text>
+      <text class="empty-state__desc">尝试调整筛选条件或搜索关键词</text>
+    </view>
+
+    <block wx:else>
+      <view class="project-card tappable"
+        wx:for="{{projects}}" wx:key="*this"
+        data-index="{{index}}" bindtap="onTapProject"
+      >
+        <view class="project-card__header">
+          <text class="project-card__name">{{item.customerProjectName || '未命名项目'}}</text>
+          <view class="project-card__status {{item.statusClass}}">
+            {{item.status || '未知'}}
+          </view>
+        </view>
+        <view class="project-card__meta">
+          <view class="project-card__meta-item">
+            <text class="project-card__meta-label">需求单号</text>
+            <text class="project-card__meta-value">{{item.demandNo || '-'}}</text>
+          </view>
+          <view class="project-card__meta-item">
+            <text class="project-card__meta-label">安装类型</text>
+            <text class="project-card__meta-value">{{item.installType || '-'}}</text>
+          </view>
+          <view class="project-card__meta-item">
+            <text class="project-card__meta-label">设备型号</text>
+            <text class="project-card__meta-value">{{item.deviceModel || '-'}}</text>
+          </view>
+          <view class="project-card__meta-item">
+            <text class="project-card__meta-label">网元号</text>
+            <text class="project-card__meta-value">{{item.networkElementNo || '-'}}</text>
+          </view>
+        </view>
+        <view class="project-card__footer">
+          <text class="project-card__no">{{item.newProjectNo || '无编号'}}</text>
+          <text class="project-card__purchase">{{item.isPurchased || '-'}}</text>
+        </view>
+      </view>
+    </block>
+  </scroll-view>
+
+  <ai-assistant />
+</view>

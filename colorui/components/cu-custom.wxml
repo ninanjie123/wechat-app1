@@ -1,0 +1,16 @@
+<view class="cu-custom" style="height:{{barHeight}}px">
+  <view class="cu-bar fixed {{bgColor}}" style="{{barStyle}}">
+    <view class="action" bindtap="BackPage" wx:if="{{isBack}}">
+      <image class="icon--md" src="/icons/arrow-left.svg" mode="aspectFit" />
+      <slot name="backText"></slot>
+    </view>
+    <view class="action border-custom" wx:if="{{isCustom}}" style="{{customStyle}}">
+      <image class="icon--md" src="/icons/arrow-left.svg" mode="aspectFit" bindtap="BackPage" />
+      <image class="icon--md" src="/icons/home.svg" mode="aspectFit" bindtap="toHome" />
+    </view>
+    <view class="content" style="top:{{statusHeight}}px">
+      <slot name="content"></slot>
+    </view>
+    <slot name="right"></slot>
+  </view>
+</view>

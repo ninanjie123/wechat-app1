@@ -1,0 +1,18 @@
+/**
+ * styles/icons.wxss — SVG icon sizing utilities
+ * Icons are loaded via <image> pointing to /icons/*.svg files
+ */
+
+/* ═══════ Size variants ═══════ */
+.icon--xs  { width: 24rpx;  height: 24rpx; }
+.icon--sm  { width: 32rpx;  height: 32rpx; }
+.icon--md  { width: 40rpx;  height: 40rpx; }
+.icon--lg  { width: 48rpx;  height: 48rpx; }
+.icon--xl  { width: 64rpx;  height: 64rpx; }
+.icon--2xl { width: 80rpx;  height: 80rpx; }
+
+/* ═══════ Avatar icon (inside circle) ═══════ */
+.avatar-icon {
+  width: 56%;
+  height: 56%;
+}

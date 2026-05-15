@@ -1,0 +1,4 @@
+{
+  "usingComponents": {"ai-assistant": "/components/ai-assistant/index"},
+  "navigationBarTitleText": "待做工单"
+}

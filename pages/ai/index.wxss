@@ -1,0 +1,156 @@
+/**pages/ai/index.wxss **/
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--color-bg);
+}
+
+/* ── 聊天列表 ── */
+.chat-list {
+  flex: 1;
+  padding: var(--space-3);
+}
+
+.msg-wrapper + .msg-wrapper {
+  margin-top: var(--space-2);
+}
+
+.msg {
+  display: flex;
+  gap: 12rpx;
+  max-width: 100%;
+}
+
+.msg--ai {
+  justify-content: flex-start;
+  margin-right: 80rpx;
+}
+
+.msg--user {
+  justify-content: flex-end;
+  margin-left: 80rpx;
+}
+
+.msg__avatar {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.msg__avatar--ai {
+  background: linear-gradient(135deg, #0d9488, #14b8a6);
+}
+
+.msg__avatar--user {
+  background: var(--color-accent-bg);
+}
+
+.msg__bubble {
+  max-width: 100%;
+  padding: 18rpx 24rpx;
+  border-radius: var(--radius-lg);
+  word-break: break-all;
+}
+
+.msg__bubble--ai {
+  background: var(--color-surface);
+  border-top-left-radius: 4rpx;
+  box-shadow: var(--shadow-xs);
+}
+
+.msg__bubble--user {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  border-top-right-radius: 4rpx;
+}
+
+.msg__bubble--user .msg__text {
+  color: #fff;
+}
+
+.msg__text {
+  font-size: 30rpx;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  white-space: pre-wrap;
+}
+
+/* ── 打字动画 ── */
+.msg__bubble--typing {
+  padding: 24rpx 32rpx;
+}
+
+.typing-dots {
+  display: flex;
+  gap: 10rpx;
+}
+
+.typing-dots__dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: var(--color-text-tertiary);
+  animation: typing-bounce 1.4s ease-in-out infinite both;
+}
+
+.typing-dots__dot:nth-child(1) { animation-delay: 0s; }
+.typing-dots__dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots__dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing-bounce {
+  0%, 80%, 100% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ── 输入栏 ── */
+.input-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+  background: var(--color-surface);
+  border-top: 1rpx solid var(--color-border-light);
+}
+
+.input-bar__field {
+  flex: 1;
+  height: 76rpx;
+  padding: 0 28rpx;
+  font-size: 30rpx;
+  background: var(--color-bg);
+  border-radius: var(--radius-full);
+  color: var(--color-text-primary);
+}
+
+.input-bar__btn {
+  flex-shrink: 0;
+  width: 108rpx;
+  height: 68rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--color-text-tertiary);
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-full);
+  gap: 4rpx;
+}
+
+.input-bar__btn--active {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  color: #fff;
+}

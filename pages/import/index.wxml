@@ -1,0 +1,128 @@
+<!--pages/import/index.wxml — 数据管理-->
+<view class="page">
+
+  <cu-custom bgColor="bg-white" isBack="{{true}}">
+    <view slot="content" style="color:#131a26;">数据管理</view>
+  </cu-custom>
+
+  <view class="intro-bar">
+    <text class="intro-bar__text">从聊天记录选择 Excel 文件导入，各页面将优先使用导入数据</text>
+  </view>
+
+  <!-- 工程编号 -->
+  <view class="data-card data-card--projects">
+    <view class="data-card__head">
+      <view class="data-card__icon-wrap data-card__icon-wrap--projects">
+        <image class="icon--lg" src="/icons/folder.svg" mode="aspectFit" />
+      </view>
+      <view class="data-card__info">
+        <text class="data-card__title">工程编号</text>
+        <text class="data-card__subtitle" wx:if="{{projectCount > 0}}">已导入 {{projectCount}} 条记录</text>
+        <text class="data-card__subtitle data-card__subtitle--muted" wx:else>使用内置默认数据 (486 条)</text>
+      </view>
+      <view class="data-card__status" wx:if="{{projectCount > 0}}">
+        <view class="data-card__dot data-card__dot--on"></view>
+        <text class="data-card__status-text">已导入</text>
+      </view>
+      <view class="data-card__status" wx:else>
+        <view class="data-card__dot"></view>
+        <text class="data-card__status-text">默认</text>
+      </view>
+    </view>
+
+    <view class="data-card__list" wx:if="{{projectCount > 0}}">
+      <view class="data-card__list-row" wx:for="{{projectPreview}}" wx:key="*this">
+        <text class="data-card__list-name">{{item.customerProjectName || '-'}}</text>
+        <text class="data-card__list-extra">{{item.newProjectNo || '-'}}</text>
+      </view>
+    </view>
+
+    <view class="data-card__foot">
+      <button class="data-card__btn data-card__btn--projects" bindtap="onImportProjects" disabled="{{importing}}">
+        {{importing && importType === 'projects' ? '解析中…' : (projectCount > 0 ? '重新导入' : '导入 Excel')}}
+      </button>
+      <text class="data-card__clear-text" wx:if="{{projectCount > 0}}" bindtap="onClearProjects">清除</text>
+    </view>
+  </view>
+
+  <!-- 待做工单 -->
+  <view class="data-card data-card--orders">
+    <view class="data-card__head">
+      <view class="data-card__icon-wrap data-card__icon-wrap--orders">
+        <image class="icon--lg" src="/icons/clipboard.svg" mode="aspectFit" />
+      </view>
+      <view class="data-card__info">
+        <text class="data-card__title">待做工单</text>
+        <text class="data-card__subtitle" wx:if="{{orderCount > 0}}">已导入 {{orderCount}} 条记录</text>
+        <text class="data-card__subtitle data-card__subtitle--muted" wx:else>使用内置默认数据 (7 条)</text>
+      </view>
+      <view class="data-card__status" wx:if="{{orderCount > 0}}">
+        <view class="data-card__dot data-card__dot--on"></view>
+        <text class="data-card__status-text">已导入</text>
+      </view>
+      <view class="data-card__status" wx:else>
+        <view class="data-card__dot"></view>
+        <text class="data-card__status-text">默认</text>
+      </view>
+    </view>
+
+    <view class="data-card__list" wx:if="{{orderCount > 0}}">
+      <view class="data-card__list-row" wx:for="{{orderPreview}}" wx:key="*this">
+        <text class="data-card__list-name">{{item.orderName || '-'}}</text>
+        <text class="data-card__list-extra">{{item.deviceType}} · {{item.type}}</text>
+      </view>
+    </view>
+
+    <view class="data-card__foot">
+      <button class="data-card__btn data-card__btn--orders" bindtap="onImportOrders" disabled="{{importing}}">
+        {{importing && importType === 'orders' ? '解析中…' : (orderCount > 0 ? '重新导入' : '导入 Excel')}}
+      </button>
+      <text class="data-card__clear-text" wx:if="{{orderCount > 0}}" bindtap="onClearOrders">清除</text>
+    </view>
+  </view>
+
+  <!-- 项目清算 -->
+  <view class="data-card data-card--costs">
+    <view class="data-card__head">
+      <view class="data-card__icon-wrap data-card__icon-wrap--costs">
+        <image class="icon--lg" src="/icons/currency.svg" mode="aspectFit" />
+      </view>
+      <view class="data-card__info">
+        <text class="data-card__title">项目清算</text>
+        <text class="data-card__subtitle" wx:if="{{costCount > 0}}">已导入 {{costCount}} 条费用标准</text>
+        <text class="data-card__subtitle data-card__subtitle--muted" wx:else>使用内置默认数据 (6 条)</text>
+      </view>
+      <view class="data-card__status" wx:if="{{costCount > 0}}">
+        <view class="data-card__dot data-card__dot--on"></view>
+        <text class="data-card__status-text">已导入</text>
+      </view>
+      <view class="data-card__status" wx:else>
+        <view class="data-card__dot"></view>
+        <text class="data-card__status-text">默认</text>
+      </view>
+    </view>
+
+    <view class="data-card__list" wx:if="{{costCount > 0}}">
+      <view class="data-card__list-row" wx:for="{{costPreview}}" wx:key="*this">
+        <text class="data-card__list-name">{{item.name || '-'}} ({{item.year}}年)</text>
+        <text class="data-card__list-extra">建安费 ¥{{item.constructionCost}}</text>
+      </view>
+    </view>
+
+    <view class="data-card__foot">
+      <button class="data-card__btn data-card__btn--costs" bindtap="onImportCosts" disabled="{{importing}}">
+        {{importing && importType === 'costs' ? '解析中…' : (costCount > 0 ? '重新导入' : '导入 Excel')}}
+      </button>
+      <text class="data-card__clear-text" wx:if="{{costCount > 0}}" bindtap="onClearCosts">清除</text>
+    </view>
+  </view>
+
+  <!-- 全部清除 -->
+  <view class="clear-bar" wx:if="{{projectCount > 0 || orderCount > 0 || costCount > 0}}">
+    <text bindtap="onClearAll">清除全部导入数据，恢复默认</text>
+  </view>
+
+  <view style="height:env(safe-area-inset-bottom);"></view>
+
+  <ai-assistant />
+</view>

@@ -1,0 +1,147 @@
+<!--pages/index/index.wxml — Dashboard-->
+<view class="dashboard heti">
+
+  <!-- Hero 区域 -->
+  <view class="hero">
+    <view class="hero__inner">
+      <text class="hero__title">CPE 工单管理</text>
+      <text class="hero__subtitle">海缆 CPE 项目数据总览</text>
+    </view>
+  </view>
+
+  <!-- Loading -->
+  <view class="cu-load loading" wx:if="{{loading}}"></view>
+
+  <block wx:else>
+
+    <!-- ═══════════ 数据概览条 ═══════════ -->
+    <view class="statbar">
+      <view class="statbar__item">
+        <text class="statbar__num" style="color:var(--color-red);">{{activeOrderCount || 0}}</text>
+        <text class="statbar__label">活跃工单</text>
+      </view>
+      <view class="statbar__divider"></view>
+      <view class="statbar__item">
+        <text class="statbar__num" style="color:var(--color-green);">{{completionRate}}%</text>
+        <text class="statbar__label">工程完工率</text>
+      </view>
+      <view class="statbar__divider"></view>
+      <view class="statbar__item">
+        <text class="statbar__num">{{orderStats.totalQuantity || 0}}</text>
+        <text class="statbar__label">设备总数</text>
+      </view>
+    </view>
+
+    <!-- ═══════════ 紧急待处理 — 最近活跃工单 ═══════════ -->
+    <view class="card" wx:if="{{recentOrders.length > 0}}">
+      <view class="card__header">
+        <view class="flex align-center">
+          <image class="icon--md" src="/icons/bell.svg" mode="aspectFit" style="margin-right:8rpx;" />
+          <text class="card__title">紧急待处理</text>
+          <view class="card__badge" wx:if="{{activeOrderCount > 0}}">{{activeOrderCount}}</view>
+        </view>
+        <text class="card__action" bindtap="goToOrders">查看全部 →</text>
+      </view>
+      <view class="card__body" style="padding-top:0;">
+        <view class="urgent-item tappable" wx:for="{{recentOrders}}" wx:key="name" data-index="{{index}}" bindtap="goToOrders">
+          <view class="urgent-item__status" style="background:{{item.status === '正在施工' ? 'var(--color-green)' : '#2563eb'}};"></view>
+          <view class="urgent-item__content">
+            <view class="urgent-item__header">
+              <text class="urgent-item__name">{{item.name}}</text>
+              <text class="urgent-item__tag {{item.status === '正在施工' ? 'urgent-item__tag--active' : ''}}">{{item.status}}</text>
+            </view>
+            <view class="urgent-item__meta">
+              <text class="urgent-item__device" wx:if="{{item.deviceType}}">{{item.deviceType}}</text>
+              <text class="urgent-item__qty" wx:if="{{item.quantity}}"> · {{item.quantity}} 台</text>
+            </view>
+            <view class="urgent-item__progress">{{item.progress}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ═══════════ 工单类型分布 ═══════════ -->
+    <view class="card tappable" bindtap="goToOrders">
+      <view class="card__header">
+        <text class="card__tag card__tag--teal">待做工单</text>
+        <text class="card__action">查看全部 →</text>
+      </view>
+      <view class="card__body">
+        <view class="chips" wx:if="{{orderStats.typeStats}}">
+          <view class="chip" wx:for="{{orderStats.typeStats}}" wx:for-item="count" wx:for-index="type" wx:key="type">
+            {{type}}<text class="chip__num">{{count}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ═══════════ 工程进度 ═══════════ -->
+    <view class="card tappable" bindtap="goToProjects">
+      <view class="card__header">
+        <text class="card__tag card__tag--purple">工程编号</text>
+        <text class="card__action">查看全部 →</text>
+      </view>
+      <view class="card__body">
+        <view class="card__highlight">
+          <text class="card__highlight-label">总记录数</text>
+          <text class="amount amount--xl" style="color:var(--color-brand);">{{projectStats.total || 0}}</text>
+          <text class="card__highlight-unit">条</text>
+        </view>
+        <view class="progress-list" wx:if="{{projectStats.statusStats}}">
+          <view class="progress-row" wx:for="{{projectStats.statusStats}}" wx:for-item="count" wx:for-index="status" wx:key="status">
+            <text class="progress-row__label">{{status}}</text>
+            <view class="progress-row__bar">
+              <view class="progress-row__fill" style="width:{{count / projectStats.total * 100}}%;"></view>
+            </view>
+            <text class="progress-row__num">{{count}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ═══════════ 饼图 ═══════════ -->
+    <view class="card" wx:if="{{hasCharts}}">
+      <view class="card__header">
+        <text class="card__title">工单类型分布</text>
+      </view>
+      <view class="chart-wrap">
+        <canvas wx:if="{{chartVisible}}" type="2d" id="chart-canvas" class="chart-canvas" bindtouchstart="onChartTouch"></canvas>
+      </view>
+      <view class="legend" wx:if="{{chartLegend.length > 0}}">
+        <view class="legend__item" wx:for="{{chartLegend}}" wx:key="name">
+          <view class="legend__dot" style="background:{{item.color}};"></view>
+          <text class="legend__name">{{item.name}}</text>
+          <text class="legend__value">{{item.value}} 台</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ═══════════ 快捷入口 ═══════════ -->
+    <view class="shortcuts">
+      <view class="shortcut tappable" bindtap="goToAI">
+        <view class="shortcut__icon-wrap shortcut__icon-wrap--ai">
+          <image class="icon--lg" src="/icons/chat.svg" mode="aspectFit" />
+        </view>
+        <text class="shortcut__text">AI 助手</text>
+        <text class="shortcut__hint">智能问答与分析</text>
+      </view>
+      <view class="shortcut tappable" bindtap="goToCost">
+        <view class="shortcut__icon-wrap shortcut__icon-wrap--cost">
+          <image class="icon--lg" src="/icons/currency.svg" mode="aspectFit" />
+        </view>
+        <text class="shortcut__text">项目清算</text>
+        <text class="shortcut__hint">费用统计与预估</text>
+      </view>
+      <view class="shortcut tappable" bindtap="goToImport">
+        <view class="shortcut__icon-wrap shortcut__icon-wrap--import">
+          <image class="icon--lg" src="/icons/download.svg" mode="aspectFit" />
+        </view>
+        <text class="shortcut__text">数据管理</text>
+        <text class="shortcut__hint">Excel 导入更新</text>
+      </view>
+    </view>
+
+  </block>
+
+  <ai-assistant bind:open="onAIOpen" bind:close="onAIClose" />
+</view>

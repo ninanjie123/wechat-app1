@@ -1,0 +1,79 @@
+<view class="ai-assistant">
+  <!-- 悬浮按钮 -->
+  <view class="fab" bindtap="toggle" hidden="{{visible}}">
+    <image class="fab-icon" src="/icons/bot2.svg" mode="aspectFit" />
+  </view>
+
+  <!-- 遮罩 + 弹窗 -->
+  <view class="overlay {{visible ? 'overlay--show' : ''}}" catchtap="close">
+    <view class="panel {{visible ? 'panel--show' : ''}}" catchtap="noop">
+      <!-- 头部 -->
+      <view class="panel__header">
+        <text class="panel__title">AI 助手</text>
+        <view class="panel__close" bindtap="close">
+          <image class="icon--sm" src="/icons/close.svg" mode="aspectFit" />
+        </view>
+      </view>
+
+      <!-- 消息列表 -->
+      <scroll-view class="chat-list" scroll-y scroll-into-view="{{scrollToView}}" scroll-with-animation>
+        <view class="msg-wrapper"
+          wx:for="{{messages}}" wx:key="*this"
+          id="msg-{{index}}"
+        >
+          <view class="msg msg--ai" wx:if="{{item.role === 'ai'}}">
+            <view class="msg__avatar msg__avatar--ai">
+              <image class="avatar-icon" src="/icons/robot.svg" mode="aspectFit" />
+            </view>
+            <view class="msg__bubble msg__bubble--ai">
+              <text class="msg__text" selectable>{{item.content}}</text>
+            </view>
+          </view>
+
+          <view class="msg msg--user" wx:else>
+            <view class="msg__bubble msg__bubble--user">
+              <text class="msg__text" selectable>{{item.content}}</text>
+            </view>
+            <view class="msg__avatar msg__avatar--user">
+              <image class="avatar-icon" src="/icons/user.svg" mode="aspectFit" />
+            </view>
+          </view>
+        </view>
+
+        <view class="msg msg--ai" wx:if="{{sending}}">
+          <view class="msg__avatar msg__avatar--ai">
+            <image class="avatar-icon" src="/icons/robot.svg" mode="aspectFit" />
+          </view>
+          <view class="msg__bubble msg__bubble--ai msg__bubble--typing">
+            <view class="typing-dots">
+              <view class="typing-dots__dot"></view>
+              <view class="typing-dots__dot"></view>
+              <view class="typing-dots__dot"></view>
+            </view>
+          </view>
+        </view>
+
+        <view style="height: 20rpx;"></view>
+      </scroll-view>
+
+      <!-- 输入栏 -->
+      <view class="input-bar">
+        <input
+          class="input-bar__field"
+          value="{{inputValue}}"
+          placeholder="输入问题…"
+          bindinput="onInput"
+          bindconfirm="onSend"
+          confirm-type="send"
+          disabled="{{sending}}"
+          adjust-position="{{false}}"
+          maxlength="500"
+        />
+        <view class="input-bar__btn {{inputValue ? 'input-bar__btn--active' : ''}}" bindtap="onSend">
+          <image class="icon--sm" src="/icons/send.svg" mode="aspectFit" wx:if="{{inputValue}}" />
+          <text wx:else>发送</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

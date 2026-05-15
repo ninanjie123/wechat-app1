@@ -1,0 +1,178 @@
+<!--pages/cost/index.wxml — 项目清算页-->
+<view class="page">
+
+  <!-- Loading -->
+  <view class="cu-load loading" wx:if="{{loading}}"></view>
+
+  <block wx:else>
+    <!-- 页面头部：标题 + 导出 -->
+    <view class="page-header">
+      <text class="page-header__title">项目清算</text>
+      <view class="page-header__export" bindtap="onExport">导出Excel</view>
+    </view>
+
+    <!-- Tab switcher — 圆角分段控制器 -->
+    <view class="tab-bar">
+      <view class="tab-bar__item {{tab === 'standard' ? 'tab-bar__item--active' : ''}}" data-tab="standard" bindtap="onSwitchTab">费用明细</view>
+      <view class="tab-bar__item {{tab === 'stats' ? 'tab-bar__item--active' : ''}}" data-tab="stats" bindtap="onSwitchTab">项目统计</view>
+    </view>
+
+    <!-- ═══════════ 费用明细 ═══════════ -->
+    <block wx:if="{{tab === 'standard'}}">
+      <!-- 年份选择 -->
+      <view class="section">
+        <text class="section__label">选择年份</text>
+        <view class="tag-row">
+          <view
+            class="tag {{selectedYear === item ? 'tag--active' : ''}}"
+            wx:for="{{years}}" wx:key="*this"
+            data-year="{{item}}" bindtap="onSelectYear"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <!-- 费用类型选择 -->
+      <view class="section">
+        <text class="section__label">费用类型</text>
+        <view class="menu-list">
+          <view
+            class="menu-list__item {{selectedType === item ? 'menu-list__item--active' : ''}}"
+            wx:for="{{types}}" wx:key="*this"
+            data-type="{{item}}" bindtap="onSelectType"
+          >
+            <text>{{item}}</text>
+            <image class="icon--sm" src="/icons/check.svg" mode="aspectFit" wx:if="{{selectedType === item}}" />
+          </view>
+        </view>
+      </view>
+
+      <!-- 费用明细卡片 -->
+      <view class="section" wx:if="{{costInfo}}">
+        <text class="section__label">费用明细（{{selectedYear}} 年 · {{selectedType}}）</text>
+
+        <view class="cost-card">
+          <view class="cost-card__row">
+            <text class="cost-card__label">建筑安装工程费</text>
+            <text class="cost-card__value">¥{{costInfo.constructionCost}}</text>
+          </view>
+          <view class="cost-card__row">
+            <text class="cost-card__label">折扣率</text>
+            <text class="cost-card__value cost-card__value--amber">{{costInfo.discountRate * 100}}%</text>
+          </view>
+          <view class="cost-card__row cost-card__row--highlight">
+            <text class="cost-card__label cost-card__label--accent">折后建安</text>
+            <text class="cost-card__value cost-card__value--lg cost-card__value--accent">¥{{costInfo.discountedCost}}</text>
+          </view>
+          <view class="cost-card__row">
+            <text class="cost-card__label">安全生产费 (2%)</text>
+            <text class="cost-card__value">¥{{costInfo.safetyProductionFee}}</text>
+          </view>
+          <view class="cost-card__row">
+            <text class="cost-card__label">合计</text>
+            <text class="cost-card__value">¥{{costInfo.total}}</text>
+          </view>
+          <view class="cost-card__row cost-card__row--total">
+            <text class="cost-card__label">折后合计（含税）</text>
+            <text class="cost-card__value cost-card__value--lg">¥{{costInfo.discountedTotal}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 计算公式 -->
+      <view class="section" wx:if="{{formulaNotes}}">
+        <text class="section__label">计算公式</text>
+        <view class="formula-card">
+          <view class="formula-card__row" wx:for="{{formulaNotes}}" wx:key="formula">
+            <text class="formula-card__name">{{item.formula}}</text>
+            <text class="formula-card__eq">=</text>
+            <text class="formula-card__detail">{{item.detail}}</text>
+          </view>
+          <view class="formula-card__note">
+            <text>安全生产费按建筑安装工程费的 2% 计取（依据通信建设工程概算编制标准）。折后建安 = 建筑安装工程费 × 折扣率，折后合计 = 折后建安 + 安全生产费。</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{!costInfo}}">
+        <image class="icon--2xl" src="/icons/currency.svg" mode="aspectFit" />
+        <text class="empty-state__title">请选择年份和费用类型</text>
+        <text class="empty-state__desc">选择后将显示费用明细和计算公式</text>
+      </view>
+    </block>
+
+    <!-- ═══════════ 项目统计 ═══════════ -->
+    <block wx:if="{{tab === 'stats'}}">
+      <!-- 年份选择 -->
+      <view class="section">
+        <text class="section__label">选择年份</text>
+        <view class="tag-row">
+          <view
+            class="tag {{statsYear === item ? 'tag--active' : ''}}"
+            wx:for="{{years}}" wx:key="*this"
+            data-year="{{item}}" bindtap="onSelectStatsYear"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <!-- 汇总统计 -->
+      <view class="section" wx:if="{{projectStats.length > 0}}">
+        <text class="section__label">汇总统计（{{statsYear}} 年）</text>
+
+        <!-- 三个指标 -->
+        <view class="stats-grid">
+          <view class="stat-box">
+            <text class="stat-box__num">{{statsSummary.cpe}}</text>
+            <text class="stat-box__label">仅 CPE 安装</text>
+          </view>
+          <view class="stat-box">
+            <text class="stat-box__num">{{statsSummary.board}}</text>
+            <text class="stat-box__label">扩容板卡</text>
+          </view>
+          <view class="stat-box">
+            <text class="stat-box__num">{{statsSummary.uplink}}</text>
+            <text class="stat-box__label">仅配置上联</text>
+          </view>
+        </view>
+
+        <!-- 总金额横幅 -->
+        <view class="total-banner">
+          <text class="total-banner__amount">¥{{statsSummary.totalAmount}}</text>
+          <text class="total-banner__label">预估总金额</text>
+        </view>
+      </view>
+
+      <!-- 各工程明细表 -->
+      <view class="section" wx:if="{{projectStats.length > 0}}">
+        <text class="section__label">各工程明细（共 {{projectStats.length}} 个工程编号）</text>
+        <view class="table-card">
+          <!-- 表头 -->
+          <view class="table-card__head">
+            <text class="table-card__cell table-card__cell--name">工程编号</text>
+            <text class="table-card__cell table-card__cell--num">安装</text>
+            <text class="table-card__cell table-card__cell--num">扩容</text>
+            <text class="table-card__cell table-card__cell--num">上联</text>
+            <text class="table-card__cell table-card__cell--amount">金额</text>
+          </view>
+          <!-- 表体 -->
+          <view class="table-card__row" wx:for="{{projectStats}}" wx:key="projectNo">
+            <text class="table-card__cell table-card__cell--name">{{item.projectNo}}</text>
+            <text class="table-card__cell table-card__cell--num">{{item.cpe || 0}}</text>
+            <text class="table-card__cell table-card__cell--num">{{item.board || 0}}</text>
+            <text class="table-card__cell table-card__cell--num">{{item.uplink || 0}}</text>
+            <text class="table-card__cell table-card__cell--amount">¥{{item.amount}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{projectStats.length === 0}}">
+        <image class="icon--2xl" src="/icons/chart.svg" mode="aspectFit" />
+        <text class="empty-state__title">暂无项目数据</text>
+        <text class="empty-state__desc">请先在「数据管理」中导入工程编号</text>
+      </view>
+    </block>
+  </block>
+
+  <ai-assistant />
+</view>

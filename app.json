@@ -1,0 +1,52 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/orders/list",
+    "pages/orders/detail",
+    "pages/projects/list",
+    "pages/projects/detail",
+    "pages/cost/index",
+    "pages/import/index",
+    "pages/ai/index"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "CPE 工单管理",
+    "navigationBarBackgroundColor": "#ffffff"
+  },
+  "tabBar": {
+    "color": "#9099a8",
+    "selectedColor": "#0d9488",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/tabbar/home.png",
+        "selectedIconPath": "images/tabbar/home-selected.png"
+      },
+      {
+        "pagePath": "pages/orders/list",
+        "text": "待做工单",
+        "iconPath": "images/tabbar/order.png",
+        "selectedIconPath": "images/tabbar/order-selected.png"
+      },
+      {
+        "pagePath": "pages/projects/list",
+        "text": "工程编号",
+        "iconPath": "images/tabbar/project.png",
+        "selectedIconPath": "images/tabbar/project-selected.png"
+      },
+      {
+        "pagePath": "pages/cost/index",
+        "text": "项目清算",
+        "iconPath": "images/tabbar/cost.png",
+        "selectedIconPath": "images/tabbar/cost-selected.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "usingComponents": {}
+}

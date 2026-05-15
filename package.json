@@ -1,0 +1,25 @@
+{
+  "name": "miniprogram-1",
+  "version": "1.0.0",
+  "main": "app.js",
+  "scripts": {
+    "import-data": "node scripts/import-data.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "echarts": "^5.3.3",
+    "echarts-for-weixin": "^1.0.2",
+    "heti": "^0.9.6",
+    "lodash": "^4.18.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "pngjs": "^7.0.0",
+    "remixicon": "^4.9.1",
+    "sharp": "^0.34.5"
+  }
+}

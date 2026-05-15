@@ -1,0 +1,82 @@
+<!--pages/orders/list.wxml — 待做工单列表-->
+<view class="page">
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-bar__input">
+      <image class="icon--sm" src="/icons/search.svg" mode="aspectFit" />
+      <input
+        placeholder="搜索工单名称、设备类型..."
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        confirm-type="search"
+        adjust-position="{{false}}"
+      />
+      <view class="search-bar__clear" wx:if="{{keyword}}" bindtap="onClearKeyword">
+        <image class="icon--xs" src="/icons/close.svg" mode="aspectFit" />
+      </view>
+    </view>
+    <view class="search-bar__filter {{showFilter ? 'search-bar__filter--active' : ''}}" bindtap="onToggleFilter">
+      <image class="icon--sm" src="/icons/close.svg" mode="aspectFit" wx:if="{{showFilter}}" />
+      <image class="icon--sm" src="/icons/menu.svg" mode="aspectFit" wx:else />
+    </view>
+  </view>
+
+  <!-- 筛选面板 -->
+  <view class="filter-panel" wx:if="{{showFilter}}">
+    <text class="filter-panel__label">按类型</text>
+    <view class="filter-chips">
+      <view
+        class="filter-chip {{filterType === item ? 'filter-chip--active' : ''}}"
+        wx:for="{{typeOptions}}" wx:key="*this"
+        data-type="{{item}}" bindtap="onFilterType"
+      >{{item}}</view>
+    </view>
+    <text class="filter-panel__label">按设备类型</text>
+    <view class="filter-chips">
+      <view
+        class="filter-chip {{filterDeviceType === item ? 'filter-chip--active' : ''}}"
+        wx:for="{{deviceTypeOptions}}" wx:key="*this"
+        data-device-type="{{item}}" bindtap="onFilterDeviceType"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- Loading / Empty / List -->
+  <view class="cu-load loading" wx:if="{{loading}}"></view>
+
+  <view class="empty-state" wx:elif="{{orders.length === 0}}">
+    <image class="icon--2xl" src="/icons/clipboard.svg" mode="aspectFit" />
+    <text class="empty-state__title">暂无待做工单</text>
+    <text class="empty-state__desc">当前没有匹配的工单记录</text>
+  </view>
+
+  <scroll-view class="list-area" scroll-y wx:else>
+    <view
+      class="order-card tappable"
+      wx:for="{{orders}}" wx:key="*this"
+      data-index="{{index}}" bindtap="onTapOrder"
+    >
+      <!-- 状态指示条 -->
+      <view class="order-card__bar" style="background-color:{{item.tagColor}};"></view>
+      <view class="order-card__body">
+        <view class="order-card__header">
+          <text class="order-card__name">{{item.orderName}}</text>
+          <view class="order-card__badge" style="background-color:{{item.tagColor}};color:#fff;">
+            {{item.status || '未分类'}}
+          </view>
+        </view>
+        <view class="order-card__meta">
+          <text wx:if="{{item.deviceType}}">{{item.deviceType}}</text>
+          <text wx:if="{{item.quantity && item.deviceType}}"> · </text>
+          <text wx:if="{{item.quantity}}">{{item.quantity}} 台</text>
+        </view>
+        <view class="order-card__progress" wx:if="{{item.progress}}">
+          <text>{{item.progress}}</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <ai-assistant />
+</view>

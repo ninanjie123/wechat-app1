@@ -1,0 +1,234 @@
+/**
+ * heti-mp.wxss — 赫蹏中文排版 · 小程序兼容版
+ * 基于 Heti (https://github.com/sivan/heti) 的排版规范，
+ * 仅包含微信小程序 WXSS 支持的 CSS 特性。
+ */
+
+/* ── 容器 ── */
+.heti {
+  font-size: 28rpx;
+  font-weight: 400;
+  line-height: 1.6;
+  word-break: break-all;
+  overflow-wrap: break-word;
+  letter-spacing: 0.06em;
+}
+
+/* ── 段落 ── */
+.heti .heti-p {
+  margin-top: 12rpx;
+  margin-bottom: 24rpx;
+  text-align: justify;
+}
+
+/* ── 标题层级 ── */
+.heti .heti-h1,
+.heti .heti-h2,
+.heti .heti-h3,
+.heti .heti-h4,
+.heti .heti-h5,
+.heti .heti-h6 {
+  position: relative;
+  margin: 0;
+  margin-top: 24rpx;
+  margin-bottom: 12rpx;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.heti .heti-h1 {
+  margin-bottom: 24rpx;
+  font-size: 48rpx;
+  line-height: 1.5;
+}
+
+.heti .heti-h2 {
+  font-size: 40rpx;
+  line-height: 1.5;
+}
+
+.heti .heti-h3 {
+  font-size: 36rpx;
+  line-height: 1.6;
+}
+
+.heti .heti-h4 {
+  font-size: 32rpx;
+  line-height: 1.4;
+}
+
+.heti .heti-h5 {
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.heti .heti-h6 {
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+/* ── 引用块 ── */
+.heti .heti-blockquote {
+  margin-top: 24rpx;
+  margin-bottom: 48rpx;
+  margin-left: 32rpx;
+  margin-right: 32rpx;
+  padding: 24rpx 32rpx;
+  background-color: rgba(0, 0, 0, 0.05);
+  border-radius: 8rpx;
+}
+
+/* ── 列表 ── */
+.heti .heti-ul,
+.heti .heti-ol {
+  margin-top: 12rpx;
+  margin-bottom: 24rpx;
+  padding-left: 48rpx;
+}
+
+.heti .heti-li {
+  margin-bottom: 8rpx;
+}
+
+/* ── 表格 ── */
+.heti .heti-table {
+  margin: 24rpx auto;
+  border-collapse: collapse;
+  border: 1rpx solid #ccc;
+  word-break: break-word;
+}
+
+.heti .heti-th,
+.heti .heti-td {
+  padding: 12rpx 16rpx;
+  border: 1rpx solid #ccc;
+  font-size: 24rpx;
+}
+
+.heti .heti-th {
+  font-weight: 600;
+  background-color: #f7f8fa;
+}
+
+/* ── 内联文字 ── */
+.heti .heti-a {
+  text-decoration: none;
+  color: var(--color-accent, #0d9488);
+}
+
+.heti .heti-em {
+  font-style: normal;
+  font-weight: 600;
+  -webkit-text-emphasis: filled circle;
+  -webkit-text-emphasis-color: var(--color-accent, #0d9488);
+  -webkit-text-emphasis-position: under;
+}
+
+.heti .heti-strong {
+  font-weight: 700;
+}
+
+.heti .heti-code {
+  margin-left: 0.25em;
+  margin-right: 0.25em;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  font-size: 0.9em;
+  background-color: rgba(0, 0, 0, 0.06);
+  padding: 2rpx 8rpx;
+  border-radius: 4rpx;
+  letter-spacing: normal;
+}
+
+.heti .heti-mark {
+  padding: 2rpx 4rpx;
+  background-color: rgba(255, 247, 0, 0.6);
+}
+
+.heti .heti-small {
+  font-size: 0.85em;
+}
+
+.heti .heti-del {
+  text-decoration: line-through;
+  color: #999;
+}
+
+.heti .heti-u {
+  text-decoration: none;
+  border-bottom: 1rpx solid;
+  padding-bottom: 2rpx;
+}
+
+/* ── 中西文间距标记 ── */
+.heti .heti-spacing-start {
+  margin-right: 0.25em;
+}
+
+.heti .heti-spacing-end {
+  margin-left: 0.25em;
+}
+
+/* ── 着重号（中文） ── */
+.heti .heti-em-zh {
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled circle;
+  -webkit-text-emphasis: filled circle;
+  -webkit-text-emphasis-color: var(--color-accent, #0d9488);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ── 引号美化 ── */
+.heti .heti-q {
+  quotes: "「" "」" "『" "』";
+}
+
+/* ── 字体栈 Variants ── */
+.heti--sans {
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.heti--serif {
+  font-family: "Times New Roman", "Songti SC", "SimSun", "STSong", serif;
+}
+
+.heti--song {
+  font-family: "Songti SC", "SimSun", "STSong", serif;
+}
+
+.heti--kai {
+  font-family: "Kaiti SC", "STKaiti", "BiauKai", serif;
+}
+
+.heti--hei {
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* ── 排版修饰类 ── */
+.heti .heti-text-center {
+  text-align: center;
+  text-indent: 0;
+}
+
+.heti .heti-text-indent {
+  text-indent: 2em;
+}
+
+.heti .heti-large {
+  font-size: 36rpx;
+  line-height: 1.5;
+}
+
+.heti .heti-small {
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+/* ── 分隔线 ── */
+.heti .heti-hr {
+  width: 30%;
+  height: 1rpx;
+  margin: 48rpx auto;
+  border: none;
+  background-color: #ccc;
+}

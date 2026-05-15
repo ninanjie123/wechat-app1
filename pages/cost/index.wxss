@@ -1,0 +1,294 @@
+/**pages/cost/index.wxss **/
+
+.page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  padding-bottom: var(--space-8);
+}
+
+/* ═══════════ 页面头部 ═══════════ */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-3);
+  padding-bottom: 0;
+}
+.page-header__title {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+.page-header__export {
+  padding: 12rpx 28rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  border-radius: var(--radius-full);
+  box-shadow: 0 4rpx 12rpx rgba(13, 148, 136, 0.3);
+}
+.page-header__export:active {
+  opacity: 0.85;
+}
+
+/* ═══════════ 分段 Tab 控制器 ═══════════ */
+.tab-bar {
+  display: flex;
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-full);
+  padding: 4rpx;
+  margin: var(--space-3);
+}
+.tab-bar__item {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  border-radius: var(--radius-full);
+  transition: all 0.2s;
+}
+.tab-bar__item--active {
+  background: var(--color-surface);
+  color: var(--color-accent);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ═══════════ 通用 Section ═══════════ */
+.section {
+  padding: 0 var(--space-3);
+  margin-top: var(--space-3);
+}
+.section__label {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-2);
+  display: block;
+}
+
+/* ═══════════ 标签行 ═══════════ */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.tag {
+  padding: 12rpx 32rpx;
+  font-size: 28rpx;
+  background: var(--color-surface);
+  border: 1rpx solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+}
+.tag--active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+/* ═══════════ 菜单列表 ═══════════ */
+.menu-list {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+.menu-list__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx;
+  font-size: 30rpx;
+  color: var(--color-text-primary);
+}
+.menu-list__item + .menu-list__item {
+  border-top: 1rpx solid var(--color-border-light);
+}
+.menu-list__item--active {
+  background: var(--color-accent-bg);
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+.check-icon {
+  margin-left: auto;
+}
+
+/* ═══════════ 费用卡片 ═══════════ */
+.cost-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.cost-card__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 28rpx;
+}
+.cost-card__row + .cost-card__row {
+  border-top: 1rpx solid var(--color-border-light);
+}
+.cost-card__row--highlight {
+  background: var(--color-accent-bg);
+}
+.cost-card__row--total {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  padding: 28rpx;
+}
+.cost-card__label {
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+}
+.cost-card__label--accent { color: var(--color-accent-strong); font-weight: 600; }
+.cost-card__row--total .cost-card__label {
+  color: rgba(255,255,255,0.85);
+  font-size: 28rpx;
+}
+.cost-card__value {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+.cost-card__value--lg { font-size: 40rpx; }
+.cost-card__value--accent { color: var(--color-accent-strong); }
+.cost-card__value--amber { color: var(--color-amber); }
+.cost-card__row--total .cost-card__value {
+  color: #fff;
+}
+
+/* ═══════════ 公式卡片 ═══════════ */
+.formula-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  box-shadow: var(--shadow-xs);
+}
+.formula-card__row {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 0;
+}
+.formula-card__name {
+  font-size: 28rpx;
+  color: var(--color-accent);
+  font-weight: 700;
+  flex-shrink: 0;
+  min-width: 120rpx;
+}
+.formula-card__eq {
+  font-size: 28rpx;
+  color: var(--color-text-tertiary);
+  margin: 0 var(--space-1);
+}
+.formula-card__detail {
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  word-break: break-all;
+}
+.formula-card__note {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1rpx solid var(--color-border-light);
+  font-size: 26rpx;
+  color: var(--color-text-tertiary);
+  line-height: 1.6;
+}
+
+/* ═══════════ 统计网格 ═══════════ */
+.stats-grid {
+  display: flex;
+  gap: var(--space-2);
+}
+.stat-box {
+  flex: 1;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 28rpx 20rpx;
+  text-align: center;
+  box-shadow: var(--shadow-xs);
+}
+.stat-box__num {
+  display: block;
+  font-size: 56rpx;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+.stat-box__label {
+  display: block;
+  font-size: 26rpx;
+  color: var(--color-text-tertiary);
+  margin-top: 6rpx;
+}
+
+/* ═══════════ 总金额横幅 ═══════════ */
+.total-banner {
+  margin-top: var(--space-2);
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  text-align: center;
+}
+.total-banner__amount {
+  display: block;
+  font-size: 64rpx;
+  font-weight: 800;
+  color: #fff;
+}
+.total-banner__label {
+  display: block;
+  font-size: 28rpx;
+  color: rgba(255,255,255,0.75);
+  margin-top: 6rpx;
+}
+
+/* ═══════════ 表格卡片 ═══════════ */
+.table-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+.table-card__head {
+  display: flex;
+  background: var(--color-surface-subtle);
+  padding: 20rpx 28rpx;
+}
+.table-card__row {
+  display: flex;
+  padding: 20rpx 28rpx;
+}
+.table-card__row + .table-card__row {
+  border-top: 1rpx solid var(--color-border-light);
+}
+.table-card__cell {
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+}
+.table-card__cell--name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table-card__cell--num {
+  width: 64rpx;
+  text-align: center;
+  flex-shrink: 0;
+}
+.table-card__cell--amount {
+  width: 120rpx;
+  text-align: right;
+  color: var(--color-accent);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.table-card__head .table-card__cell {
+  font-weight: 700;
+  color: var(--color-text-tertiary);
+}
