@@ -222,7 +222,10 @@ Page({
       wx.removeStorageSync(storageKey);
       wx.setStorageSync(storageKey, parsed);
 
-      // 4. 重置内存缓存，下次读取时从云端拉取
+      // 4. 记录更新时间（按类型独立存储）
+      wx.setStorageSync('last_import_time_' + type, Date.now());
+
+      // 5. 重置内存缓存，下次读取时从云端拉取
       resetDataCache();
       that.refreshStatus();
 
@@ -234,6 +237,7 @@ Page({
       // 云端失败时，至少保证本地导入成功
       wx.removeStorageSync(storageKey);
       wx.setStorageSync(storageKey, parsed);
+      wx.setStorageSync('last_import_time_' + type, Date.now());
       resetDataCache();
       that.refreshStatus();
       wx.showToast({ title: '已本地导入 ' + parsed.length + ' 条（云端同步失败）', icon: 'none' });
@@ -258,7 +262,7 @@ Page({
     var that = this;
     wx.showModal({
       title: '清除全部',
-      content: '确认清除所有导入数据？将恢复为默认内置数据。同时会清除云端数据。',
+      content: '确认清除所有导入数据？同时会清除云端数据。',
       success: function (res) {
         if (res.confirm) {
           wx.showLoading({ title: '清除中...', mask: true });
@@ -270,6 +274,9 @@ Page({
             wx.removeStorageSync('imported_projects');
             wx.removeStorageSync('imported_orders');
             wx.removeStorageSync('imported_costs');
+            wx.removeStorageSync('last_import_time_projects');
+            wx.removeStorageSync('last_import_time_orders');
+            wx.removeStorageSync('last_import_time_costs');
             resetDataCache();
             that.refreshStatus();
             wx.hideLoading();
@@ -278,6 +285,9 @@ Page({
             wx.removeStorageSync('imported_projects');
             wx.removeStorageSync('imported_orders');
             wx.removeStorageSync('imported_costs');
+            wx.removeStorageSync('last_import_time_projects');
+            wx.removeStorageSync('last_import_time_orders');
+            wx.removeStorageSync('last_import_time_costs');
             resetDataCache();
             that.refreshStatus();
             wx.hideLoading();
@@ -300,6 +310,7 @@ Page({
       console.warn('云端清除失败:', e);
     }
     wx.removeStorageSync(storageKey);
+    wx.removeStorageSync('last_import_time_' + type);
     resetDataCache();
     that.refreshStatus();
     wx.hideLoading();

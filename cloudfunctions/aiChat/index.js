@@ -2,7 +2,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
-const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || 'sk-e6a284e08266450d8d9124c173690b0a';
+const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || '';
 
 const SYSTEM_PROMPT =
   '你是CPE工程管理助手，帮助用户查询和分析CPE项目管理数据。' +

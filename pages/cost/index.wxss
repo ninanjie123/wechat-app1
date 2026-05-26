@@ -3,7 +3,7 @@
 .page {
   min-height: 100vh;
   background: var(--color-bg);
-  padding-bottom: var(--space-8);
+  padding-bottom: calc(100rpx + env(safe-area-inset-bottom) + var(--space-5));
 }
 
 /* ═══════════ 页面头部 ═══════════ */
@@ -20,6 +20,11 @@
   color: var(--color-text-primary);
 }
 .page-header__export {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   padding: 12rpx 28rpx;
   font-size: 26rpx;
   font-weight: 700;
@@ -32,13 +37,63 @@
   opacity: 0.85;
 }
 
+/* 点击波纹 */
+.page-header__export::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: all 0.5s ease-out;
+}
+.page-header__export:active::after {
+  width: 300rpx;
+  height: 300rpx;
+  transition: all 0s;
+}
+
+/* 加载态 */
+.page-header__export--loading {
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.export-spinner {
+  width: 24rpx;
+  height: 24rpx;
+  border: 3rpx solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: exportSpin 0.7s linear infinite;
+}
+
+@keyframes exportSpin {
+  to { transform: rotate(360deg); }
+}
+
 /* ═══════════ 分段 Tab 控制器 ═══════════ */
 .tab-bar {
   display: flex;
+  position: relative;
   background: var(--color-surface-subtle);
   border-radius: var(--radius-full);
   padding: 4rpx;
   margin: var(--space-3);
+}
+.tab-bar__track {
+  position: absolute;
+  top: 4rpx;
+  left: 4rpx;
+  width: calc(50% - 4rpx);
+  height: calc(100% - 8rpx);
+  background: var(--color-surface);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .tab-bar__item {
   flex: 1;
@@ -48,12 +103,28 @@
   font-weight: 600;
   color: var(--color-text-tertiary);
   border-radius: var(--radius-full);
-  transition: all 0.2s;
+  position: relative;
+  z-index: 1;
+  transition: color 0.25s ease;
 }
 .tab-bar__item--active {
-  background: var(--color-surface);
   color: var(--color-accent);
-  box-shadow: var(--shadow-xs);
+}
+
+/* ═══════════ Tab 面板切换动画 ═══════════ */
+.tab-panel {
+  animation: tabFadeUp 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@keyframes tabFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ═══════════ 通用 Section ═══════════ */
@@ -78,12 +149,21 @@
   gap: var(--space-2);
 }
 .tag {
-  padding: 12rpx 32rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 56rpx;
+  padding: 0 32rpx;
   font-size: 28rpx;
+  line-height: 1;
   background: var(--color-surface);
   border: 1rpx solid var(--color-border);
   border-radius: var(--radius-full);
   color: var(--color-text-secondary);
+  transition: transform 0.12s ease;
+}
+.tag:active {
+  transform: scale(0.92);
 }
 .tag--active {
   background: var(--color-accent);
@@ -91,28 +171,30 @@
   color: #fff;
 }
 
-/* ═══════════ 菜单列表 ═══════════ */
+/* ═══════════ 费用类型菜单 ═══════════ */
 .menu-list {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 .menu-list__item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 32rpx;
+  padding: 28rpx var(--space-4);
   font-size: 30rpx;
   color: var(--color-text-primary);
-}
-.menu-list__item + .menu-list__item {
-  border-top: 1rpx solid var(--color-border-light);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  border: 2rpx solid transparent;
+  transition: all 0.2s ease;
 }
 .menu-list__item--active {
   background: var(--color-accent-bg);
   color: var(--color-accent-strong);
   font-weight: 600;
+  border-color: var(--color-accent);
 }
 .check-icon {
   margin-left: auto;

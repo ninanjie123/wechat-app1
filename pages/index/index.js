@@ -9,11 +9,23 @@ var PIE_COLORS = [
 // 活跃状态：需要关注
 var ACTIVE_STATUSES = ['计划施工', '正在施工'];
 
+// 工单类型 chip 配色：不同状态使用不同颜色区分
+var CHIP_COLORS = {
+  '未能安装':   { bg: '#fee2e2', text: '#dc2626' },
+  '未安排施工': { bg: '#fef3c7', text: '#b45309' },
+  '计划施工':   { bg: '#dbeafe', text: '#2563eb' },
+  '正在施工':   { bg: '#d1fae5', text: '#047857' },
+  '未完成':     { bg: '#f1f5f9', text: '#64748b' },
+  '未知':       { bg: '#ede9fe', text: '#7c3aed' },
+};
+var CHIP_DEFAULT_COLOR = { bg: '#ccfbf1', text: '#0f766e' };
+
 Page({
   data: {
     loading: true,
     orderStats: { total: 0, totalQuantity: 0, typeStats: {} },
     projectStats: { total: 0, statusStats: {}, sheetCount: 0 },
+    statusStatsArray: [],
     // 新增：首页有意义的数据
     activeOrderCount: 0,      // 活跃工单数（计划施工+正在施工）
     completionRate: 0,        // 工程完工率
@@ -21,6 +33,8 @@ Page({
     hasCharts: false,
     chartLegend: [],
     chartVisible: true,       // 控制 canvas native 组件显隐，避免导航时悬浮
+    cardEnter: true,          // 卡片入场动画开关
+    updateTimes: [],          // 三类数据的更新时间 [{label, timeStr}]
   },
 
   calcOrderStats: function(orders) {
@@ -55,7 +69,16 @@ Page({
       totalQuantity = summaryQty;
     }
 
-    return { total: totalOrders, totalQuantity: totalQuantity, typeStats: typeStats, activeCount: activeOrders };
+    // 生成带颜色的 chip 列表
+    var chipList = [];
+    var keys = Object.keys(typeStats);
+    for (var k = 0; k < keys.length; k++) {
+      var type = keys[k];
+      var c = CHIP_COLORS[type] || CHIP_DEFAULT_COLOR;
+      chipList.push({ type: type, count: typeStats[type], bg: c.bg, color: c.text });
+    }
+
+    return { total: totalOrders, totalQuantity: totalQuantity, typeStats: typeStats, activeCount: activeOrders, chipList: chipList };
   },
 
   // 提取最近活跃工单（最多 3 条）
@@ -83,22 +106,32 @@ Page({
     var that = this;
     var storedOrders = wx.getStorageSync('imported_orders');
 
+    var finishStats = function(projectStats, orderStats, recentOrders) {
+      var completed = (projectStats.statusStats || {})['完成'] || 0;
+      var rate = projectStats.total > 0 ? Math.round(completed / projectStats.total * 100) : 0;
+      // 将 statusStats 对象转为数组，方便 WXML 遍历获取数字索引
+      var ss = projectStats.statusStats || {};
+      var statusStatsArray = Object.keys(ss).map(function(k, i) {
+        return { status: k, count: ss[k], idx: i };
+      });
+      that.formatImportTime();
+      that.setData({
+        orderStats: orderStats,
+        projectStats: projectStats,
+        statusStatsArray: statusStatsArray,
+        activeOrderCount: orderStats.activeCount,
+        completionRate: rate,
+        recentOrders: recentOrders,
+        loading: false,
+      }, function() { that.drawChart(); });
+    };
+
     if (storedOrders && storedOrders.length) {
       var orderStats = that.calcOrderStats(storedOrders);
       var recentOrders = that.extractRecentOrders(storedOrders);
       data.loadCore().then(function() {
         if (!that._pageVisible) return;
-        var projectStats = data.getProjectStats();
-        var completed = (projectStats.statusStats || {})['完成'] || 0;
-        var rate = projectStats.total > 0 ? Math.round(completed / projectStats.total * 100) : 0;
-        that.setData({
-          orderStats: orderStats,
-          projectStats: projectStats,
-          activeOrderCount: orderStats.activeCount,
-          completionRate: rate,
-          recentOrders: recentOrders,
-          loading: false,
-        }, function() { that.drawChart(); });
+        finishStats(data.getProjectStats(), orderStats, recentOrders);
       }).catch(function(err) {
         console.error('数据加载失败:', err);
         wx.showToast({ title: '数据加载失败', icon: 'none' });
@@ -110,17 +143,7 @@ Page({
         var allOrders = data.getPendingOrders();
         var orderStats = that.calcOrderStats(allOrders);
         var recentOrders = that.extractRecentOrders(allOrders);
-        var projectStats = data.getProjectStats();
-        var completed = (projectStats.statusStats || {})['完成'] || 0;
-        var rate = projectStats.total > 0 ? Math.round(completed / projectStats.total * 100) : 0;
-        that.setData({
-          orderStats: orderStats,
-          projectStats: projectStats,
-          activeOrderCount: orderStats.activeCount,
-          completionRate: rate,
-          recentOrders: recentOrders,
-          loading: false,
-        }, function() { that.drawChart(); });
+        finishStats(data.getProjectStats(), orderStats, recentOrders);
       }).catch(function(err) {
         console.error('数据加载失败:', err);
         wx.showToast({ title: '数据加载失败', icon: 'none' });
@@ -293,6 +316,29 @@ Page({
   _hasLoaded: false,
   _pageVisible: false,
 
+  formatImportTime: function() {
+    var pad = function(n) { return n < 10 ? '0' + n : '' + n; };
+    var formatTs = function(ts) {
+      var d = new Date(ts);
+      return d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    };
+    var types = [
+      { key: 'projects', label: '工程编号' },
+      { key: 'orders',   label: '待做工单' },
+      { key: 'costs',    label: '项目清算' },
+    ];
+    var updateTimes = [];
+    for (var i = 0; i < types.length; i++) {
+      var ts = wx.getStorageSync('last_import_time_' + types[i].key);
+      updateTimes.push({
+        label: types[i].label,
+        timeStr: ts ? formatTs(ts) : '暂无数据',
+        imported: !!ts,
+      });
+    }
+    this.setData({ updateTimes: updateTimes });
+  },
+
   onLoad: function() {
     this._hasLoaded = true;
     this._pageVisible = true;
@@ -300,8 +346,20 @@ Page({
   },
 
   onShow: function() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 0, visible: true });
+    }
     this._pageVisible = true;
     this.setData({ chartVisible: true });
+    this.formatImportTime();
+
+    // 每次切回首页重新触发卡片入场动画
+    var that = this;
+    that.setData({ cardEnter: false });
+    setTimeout(function() {
+      if (that._pageVisible) that.setData({ cardEnter: true });
+    }, 50);
+
     if (this._hasLoaded) {
       var importedOrders = wx.getStorageSync('imported_orders') || [];
       var importedProjects = wx.getStorageSync('imported_projects') || [];

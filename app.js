@@ -1,4 +1,6 @@
 // app.js
+var auth = require('./utils/auth');
+
 App({
   onLaunch() {
     // 展示本地存储能力
@@ -23,12 +25,31 @@ App({
         console.warn('云开发初始化失败:', e);
       }
     }
+
+    // 身份验证检查
+    this._performAuthCheck();
   },
+
+  onShow: function() {
+    if (this.globalData._authCheckComplete) {
+      auth.guard({ redirectIfUnauthorized: true });
+    }
+  },
+
+  _performAuthCheck: function() {
+    var app = this;
+    setTimeout(function() {
+      auth.guard({ redirectIfUnauthorized: true });
+      app.globalData._authCheckComplete = true;
+    }, 100);
+  },
+
   globalData: {
     userInfo: null,
     StatusBar: 0,
     CustomBar: 0,
     Custom: null,
     cloudReady: false,
+    _authCheckComplete: false,
   }
 })

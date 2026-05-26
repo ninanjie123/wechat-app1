@@ -52,7 +52,7 @@ Page({
     var allOrders = wx.getStorageSync('imported_orders');
 
     if (!allOrders || !allOrders.length) {
-      // 未导入：用默认数据
+      // 未导入：无数据
       data.loadCore().then(function() {
         var opts = data.getFilterOptions();
         var orders = data.searchOrders({}).filter(function(o) {
@@ -100,6 +100,9 @@ Page({
   },
 
   onShow: function() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 1 });
+    }
     if (this._hasLoaded) {
       // 轻量刷新：检查导入数据是否有变化
       var imported = wx.getStorageSync('imported_orders');

@@ -1,6 +1,6 @@
 {
   "description": "项目私有配置文件。此文件中的内容将覆盖 project.config.json 中的相同字段。",
-  "projectname": "miniprogram-1",
+  "projectname": "wechat-app1",
   "setting": {
     "compileHotReLoad": true,
     "urlCheck": false,
@@ -19,30 +19,5 @@
     "ignoreDevUnusedFiles": false
   },
   "libVersion": "3.16.0",
-  "condition": {
-    "miniprogram": {
-      "list": [
-        {
-          "name": "首页",
-          "path": "pages/index/index",
-          "query": ""
-        },
-        {
-          "name": "待做工单",
-          "path": "pages/orders/list",
-          "query": ""
-        },
-        {
-          "name": "工程编号",
-          "path": "pages/projects/list",
-          "query": ""
-        },
-        {
-          "name": "费用标准",
-          "path": "pages/cost/index",
-          "query": ""
-        }
-      ]
-    }
-  }
+  "condition": {}
 }

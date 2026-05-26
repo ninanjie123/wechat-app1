@@ -127,14 +127,17 @@ function checkStoredData() {
         DATA.pendingOrders = orders;
         DATA._usingImportedOrders = true;
       }
+      console.log('[DEBUG] 云端 projects 条数:', (projects && projects.length) || 0);
       if (projects && projects.length && projects.length >= tryGetLocalLength('imported_projects')) {
+        console.log('[DEBUG] projectNumbers ← 云端数据, 条数:', projects.length);
         DATA.projectNumbers = projects;
         DATA._usingImportedProjects = true;
       }
     } catch (e) {
       console.warn('云数据库读取失败，回退到本地:', e);
-      loadFromLocalStorage();
     }
+    // 云端未加载成功的数据类型，回退到本地 Storage
+    loadFromLocalStorage();
   })();
 
   return _storagePromise;
@@ -142,20 +145,29 @@ function checkStoredData() {
 
 function loadFromLocalStorage() {
   try {
-    var storedCosts = wx.getStorageSync('imported_costs');
-    if (storedCosts && storedCosts.length) {
-      DATA.costStandards = storedCosts;
-      DATA._usingImportedCosts = true;
+    // 仅在云端未成功加载时才从本地回退，避免本地旧数据覆盖云端新数据
+    if (!DATA.costStandards || !DATA._usingImportedCosts) {
+      var storedCosts = wx.getStorageSync('imported_costs');
+      if (storedCosts && storedCosts.length) {
+        DATA.costStandards = storedCosts;
+        DATA._usingImportedCosts = true;
+      }
     }
-    var storedOrders = wx.getStorageSync('imported_orders');
-    if (storedOrders && storedOrders.length) {
-      DATA.pendingOrders = storedOrders;
-      DATA._usingImportedOrders = true;
+    if (!DATA.pendingOrders || !DATA._usingImportedOrders) {
+      var storedOrders = wx.getStorageSync('imported_orders');
+      if (storedOrders && storedOrders.length) {
+        DATA.pendingOrders = storedOrders;
+        DATA._usingImportedOrders = true;
+      }
     }
-    var storedProjects = wx.getStorageSync('imported_projects');
-    if (storedProjects && storedProjects.length) {
-      DATA.projectNumbers = storedProjects;
-      DATA._usingImportedProjects = true;
+    if (!DATA.projectNumbers || !DATA._usingImportedProjects) {
+      var storedProjects = wx.getStorageSync('imported_projects');
+      console.log('[DEBUG] 本地 imported_projects 条数:', (storedProjects && storedProjects.length) || 0);
+      if (storedProjects && storedProjects.length) {
+        console.log('[DEBUG] projectNumbers ← 本地存储, 条数:', storedProjects.length);
+        DATA.projectNumbers = storedProjects;
+        DATA._usingImportedProjects = true;
+      }
     }
   } catch (e) {
     console.warn('本地数据读取失败:', e);
@@ -184,6 +196,7 @@ function loadChunks(files, idx) {
   return yieldToMain(300).then(() => {
     try {
       const chunk = require('../data/' + files[idx]);
+      console.log('[DEBUG] 加载分片文件 ' + files[idx] + ', 条数:', (chunk && chunk.length) || 0);
       if (!DATA.projectNumbers) DATA.projectNumbers = [];
       DATA.projectNumbers.push.apply(DATA.projectNumbers, chunk);
     } catch (e) {
@@ -297,6 +310,7 @@ function getProjectStats() {
 
 function searchProjects({ keyword, installType, deviceModel, status, isPurchased, sourceSheet, projectNo }) {
   let list = DATA.projectNumbers || [];
+  console.log('[DEBUG] searchProjects: DATA.projectNumbers 条数:', (DATA.projectNumbers && DATA.projectNumbers.length) || 0, '来源:', DATA._usingImportedProjects ? '导入' : '内置');
   if (keyword) {
     const kw = keyword.toLowerCase();
     const searchFields = ['demandNo', 'customerProjectName', 'accountManager', 'contactPerson', 'networkElementNo', 'newProjectNo', 'originalProjectNo'];

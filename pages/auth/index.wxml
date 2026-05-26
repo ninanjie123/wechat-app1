@@ -1,0 +1,48 @@
+<!--pages/auth/index.wxml — 口令验证页-->
+<view class="auth-page">
+  <view class="auth-card">
+    <!-- Logo 区域 -->
+    <view class="auth-card__logo">
+      <view class="auth-card__logo-inner">
+        <image class="auth-card__logo-icon" src="/icons/lock.svg" mode="aspectFit" />
+      </view>
+    </view>
+
+    <text class="auth-card__title">CPE 工单管理</text>
+    <text class="auth-card__subtitle">请输入访问口令</text>
+
+    <!-- 口令输入 -->
+    <view class="auth-card__input-wrap {{shakeError ? 'shake' : ''}}">
+      <input
+        class="auth-card__input"
+        value="{{password}}"
+        placeholder="请输入口令"
+        bindinput="onInput"
+        bindconfirm="onSubmit"
+        disabled="{{loading || cooldown > 0}}"
+        maxlength="64"
+        focus="{{true}}"
+      />
+    </view>
+
+    <!-- 错误提示 -->
+    <view class="auth-card__error {{errorMsg ? 'auth-card__error--show' : ''}}" wx:if="{{errorMsg}}">
+      <text>{{errorMsg}}</text>
+    </view>
+
+    <!-- 冷却倒计时 -->
+    <view class="auth-card__cooldown" wx:if="{{cooldown > 0}}">
+      <text>{{cooldown}} 秒后可重试</text>
+    </view>
+
+    <!-- 提交按钮 -->
+    <view class="auth-card__btn {{password ? 'auth-card__btn--active' : ''}}" bindtap="onSubmit">
+      <text wx:if="{{!loading}}">验证</text>
+      <view class="auth-card__spinner" wx:else>
+        <text>验证中…</text>
+      </view>
+    </view>
+
+    <text class="auth-card__footer">如需获取口令，请联系系统管理员</text>
+  </view>
+</view>

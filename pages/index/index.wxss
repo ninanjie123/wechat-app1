@@ -1,15 +1,22 @@
 /**pages/index/index.wxss — Dashboard 样式 **/
 
 .dashboard {
-  padding-bottom: var(--space-8);
+  padding-bottom: calc(100rpx + env(safe-area-inset-bottom) + var(--space-5));
   min-height: 100vh;
   background: var(--color-bg);
 }
 
 /* ═══════════ Hero ═══════════ */
 .hero {
-  background: linear-gradient(135deg, #0d9488 0%, #0f766e 50%, #115e59 100%);
-  padding: 48rpx var(--space-4) 40rpx;
+  background: #1B4D44;
+  position: relative;
+  overflow: hidden;
+  padding: 48rpx var(--space-4) 80rpx;
+  contain: paint;
+}
+.hero__inner {
+  position: relative;
+  z-index: 3;
 }
 .hero__title {
   color: #fff;
@@ -19,20 +26,99 @@
 }
 .hero__subtitle {
   display: block;
-  color: rgba(255,255,255,0.72);
+  color: rgba(255,255,255,0.78);
   font-size: var(--text-sm);
   margin-top: 4rpx;
+}
+
+/* Hero 科技背景 — 发光弧面 */
+.hero::before {
+  content: '';
+  position: absolute;
+  right: -60rpx;
+  top: -25%;
+  width: 440rpx;
+  height: 150%;
+  border-radius: 50% 0 0 50% / 35% 0 0 35%;
+  background:
+    radial-gradient(ellipse at 65% 50%, rgba(34, 197, 94, 0.25) 0%, rgba(16, 185, 129, 0.1) 45%, transparent 72%),
+    radial-gradient(ellipse at 50% 35%, rgba(74, 222, 128, 0.12) 0%, transparent 55%);
+  z-index: 1;
+  animation: arcBreathe 4s ease-in-out infinite;
+}
+
+/* Hero 科技背景 — 点阵波浪层A */
+.hero::after {
+  content: '';
+  position: absolute;
+  right: -30rpx;
+  top: -15%;
+  width: 460rpx;
+  height: 130%;
+  z-index: 2;
+  border-radius: 62% 0 0 62% / 42% 0 0 42%;
+  background-image:
+    radial-gradient(3rpx 3rpx at 72% 12%, rgba(134, 239, 172, 0.9), transparent),
+    radial-gradient(4rpx 4rpx at 85% 28%, rgba(74, 222, 128, 0.85), transparent),
+    radial-gradient(2.5rpx 2.5rpx at 90% 48%, rgba(134, 239, 172, 0.75), transparent),
+    radial-gradient(3.5rpx 3.5rpx at 82% 68%, rgba(74, 222, 128, 0.8), transparent),
+    radial-gradient(2rpx 2rpx at 75% 82%, rgba(134, 239, 172, 0.7), transparent),
+    radial-gradient(circle, rgba(74, 222, 128, 0.45) 1.5rpx, transparent 1.5rpx);
+  background-size:
+    100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%,
+    26rpx 26rpx;
+  transform: perspective(520rpx) rotateY(-16deg);
+  transform-origin: right center;
+  animation: waveA 3.2s ease-in-out infinite;
+}
+
+/* Hero 科技背景 — 点阵波浪层B（错相位叠加产生水波干涉） */
+.hero__wave {
+  position: absolute;
+  right: -20rpx;
+  top: -15%;
+  width: 440rpx;
+  height: 130%;
+  z-index: 2;
+  border-radius: 60% 0 0 60% / 44% 0 0 44%;
+  background-image:
+    radial-gradient(circle, rgba(134, 239, 172, 0.55) 1.5rpx, transparent 1.5rpx);
+  background-size: 22rpx 22rpx;
+  transform: perspective(520rpx) rotateY(-14deg);
+  transform-origin: right center;
+  animation: waveB 2.8s ease-in-out infinite;
+}
+
+@keyframes arcBreathe {
+  0%, 100% { opacity: 0.7; }
+  50%      { opacity: 1; }
+}
+@keyframes waveA {
+  0%   { background-position: 0 0; }
+  25%  { background-position: -14rpx 0; }
+  50%  { background-position: 0 4rpx; }
+  75%  { background-position: 14rpx 0; }
+  100% { background-position: 0 0; }
+}
+@keyframes waveB {
+  0%   { background-position: 0 0; }
+  25%  { background-position: 10rpx 0; }
+  50%  { background-position: 0 -4rpx; }
+  75%  { background-position: -10rpx 0; }
+  100% { background-position: 0 0; }
 }
 
 /* ═══════════ 数据概览条 ═══════════ */
 .statbar {
   display: flex;
   align-items: center;
-  margin: -24rpx var(--space-3) var(--space-3);
+  margin: -52rpx var(--space-3) var(--space-3);
   padding: var(--space-3);
   background: var(--color-surface);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 8rpx 24rpx rgba(19, 26, 38, 0.10), 0 2rpx 8rpx rgba(19, 26, 38, 0.06);
+  position: relative;
+  z-index: 5;
 }
 .statbar__item {
   flex: 1;
@@ -62,9 +148,57 @@
 .card {
   background: var(--color-surface);
   border-radius: var(--radius-lg);
-  margin: 0 var(--space-3) var(--space-3);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
+  margin: 0 var(--space-3) var(--space-4);
+  box-shadow: 0 6rpx 20rpx rgba(19, 26, 38, 0.08), 0 2rpx 6rpx rgba(19, 26, 38, 0.04);
+  position: relative;
+  z-index: 3;
+}
+.card--enter {
+  opacity: 0;
+  animation: cardBounceIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes cardBounceIn {
+  0%   { opacity: 0; transform: translateY(40rpx) scale(0.9); }
+  50%  { opacity: 0.85; transform: translateY(-12rpx) scale(1.03); }
+  75%  { opacity: 1; transform: translateY(4rpx) scale(0.99); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card--fly {
+  opacity: 0;
+  animation: cardFlyIn 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes cardFlyIn {
+  0%   { opacity: 0; transform: translateX(100rpx) skewX(-6deg); }
+  60%  { opacity: 0.9; transform: translateX(-8rpx) skewX(1deg); }
+  80%  { opacity: 1; transform: translateX(3rpx) skewX(0deg); }
+  100% { opacity: 1; transform: translateX(0) skewX(0); }
+}
+
+/* 工单 chip 飞入 */
+.chip--fly {
+  opacity: 0;
+  animation: chipFlyIn 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes chipFlyIn {
+  0%   { opacity: 0; transform: translateX(80rpx) scale(0.85); }
+  70%  { opacity: 0.8; transform: translateX(-6rpx) scale(1.04); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+/* 工程进度行飞入 */
+.progress-row--fly {
+  opacity: 0;
+  animation: rowFlyIn 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes rowFlyIn {
+  0%   { opacity: 0; transform: translateX(80rpx); }
+  70%  { opacity: 0.8; transform: translateX(-6rpx); }
+  100% { opacity: 1; transform: translateX(0); }
 }
 .card__header {
   display: flex;
@@ -97,9 +231,18 @@
   font-weight: 700;
   padding: 2rpx var(--space-2);
   border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  animation: badgePulse 2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.18); }
 }
 .card__body {
   padding: 0 var(--space-3) var(--space-3);
+  overflow: hidden;
 }
 .card__highlight {
   display: flex;
@@ -118,7 +261,74 @@
   font-weight: 600;
 }
 
+/* ═══════════ 数据更新时间 ═══════════ */
+.update-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 var(--space-3) var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+.update-bar__list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.update-bar__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.update-bar__label {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  width: 100rpx;
+  flex-shrink: 0;
+}
+.update-bar__time {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+.update-bar__time--default {
+  color: var(--color-text-tertiary);
+  opacity: 0.6;
+}
+
 /* ═══════════ 紧急待处理 ═══════════ */
+.bell-wrap {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fecaca 0%, #fee2e2 60%, transparent 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8rpx;
+  animation: bellGlow 1.5s ease-in-out infinite;
+}
+.bell-icon {
+  width: 36rpx;
+  height: 36rpx;
+  animation: bellShake 1.5s ease-in-out infinite;
+  transform-origin: center top;
+}
+
+@keyframes bellGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+  50%      { box-shadow: 0 0 0 8rpx rgba(220, 38, 38, 0); }
+}
+@keyframes bellShake {
+  0%, 100%  { transform: rotate(0deg); }
+  10%, 30%  { transform: rotate(12deg); }
+  20%, 40%  { transform: rotate(-12deg); }
+  50%, 70%  { transform: rotate(8deg); }
+  60%, 80%  { transform: rotate(-8deg); }
+}
 .urgent-item {
   display: flex;
   padding: var(--space-2) 0;
@@ -189,14 +399,13 @@
 }
 .chip {
   font-size: var(--text-xs);
-  color: var(--color-accent-strong);
-  background: var(--color-accent-bg);
   padding: 4rpx var(--space-2);
   border-radius: var(--radius-full);
   max-width: 220rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 600;
 }
 .chip__num {
   font-weight: 700;
@@ -233,9 +442,21 @@
 }
 .progress-row__fill {
   height: 100%;
-  background: var(--color-accent);
   border-radius: 5rpx;
   transition: width 0.4s ease;
+  background: linear-gradient(90deg, #0d9488, #2dd4bf, #0d9488);
+  background-size: 200% 100%;
+  animation: progressBreathe 3s ease-in-out infinite;
+}
+.progress-row:nth-child(1) .progress-row__fill { animation-delay: 0s; }
+.progress-row:nth-child(2) .progress-row__fill { animation-delay: 0.6s; }
+.progress-row:nth-child(3) .progress-row__fill { animation-delay: 1.2s; }
+.progress-row:nth-child(4) .progress-row__fill { animation-delay: 1.8s; }
+.progress-row:nth-child(5) .progress-row__fill { animation-delay: 2.4s; }
+
+@keyframes progressBreathe {
+  0%, 100% { opacity: 0.75; background-position: 0% 50%; }
+  50%      { opacity: 1;    background-position: 100% 50%; }
 }
 .progress-row__num {
   font-size: var(--text-xs);

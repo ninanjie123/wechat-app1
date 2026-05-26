@@ -5,10 +5,44 @@ Component({
     inputValue: '',
     sending: false,
     scrollToView: '',
+    radiateFar: [],
+    radiateMid: [],
+    radiateNear: [],
   },
 
   attached() {
-    this.setData({
+    // 生成大量向外辐射的粒子
+    const radiateFar = [];
+    const radiateMid = [];
+    const radiateNear = [];
+    for (let i = 0; i < 30; i++) {
+      const angle = (i / 30) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+      radiateFar.push({
+        x: Math.round(Math.cos(angle) * 90),
+        y: Math.round(Math.sin(angle) * 90),
+        delay: (Math.random() * 0.25).toFixed(2),
+        hue: Math.round((i * 37 + 160) % 360),
+      });
+    }
+    for (let i = 0; i < 20; i++) {
+      const angle = (i / 20) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+      radiateMid.push({
+        x: Math.round(Math.cos(angle) * 55),
+        y: Math.round(Math.sin(angle) * 55),
+        delay: (Math.random() * 0.25).toFixed(2),
+        hue: Math.round((i * 53 + 190) % 360),
+      });
+    }
+    for (let i = 0; i < 12; i++) {
+      const angle = (i / 12) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+      radiateNear.push({
+        x: Math.round(Math.cos(angle) * 28),
+        y: Math.round(Math.sin(angle) * 28),
+        delay: (Math.random() * 0.2).toFixed(2),
+        hue: Math.round((i * 70 + 210) % 360),
+      });
+    }
+    this.setData({ radiateFar, radiateMid, radiateNear,
       messages: [{
         role: 'ai',
         content: '你好！我是 CPE 项目管理助手\n\n你可以问我：\n• 目前有多少活跃工单？\n• 工程完工率是多少？\n• 2025年的费用标准是什么？\n• 哪些工程正在施工中？',

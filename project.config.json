@@ -34,6 +34,22 @@
       {
         "value": ".git",
         "type": "folder"
+      },
+      {
+        "value": "cloudfunctions",
+        "type": "folder"
+      },
+      {
+        "value": "cloudfunctionTemplate",
+        "type": "folder"
+      },
+      {
+        "value": "project.private.config.json",
+        "type": "file"
+      },
+      {
+        "value": "package.json",
+        "type": "file"
       }
     ],
     "include": []
@@ -42,7 +58,7 @@
     "coverView": true,
     "es6": true,
     "postcss": true,
-    "minified": false,
+    "minified": true,
     "enhance": true,
     "showShadowRootInWxmlPanel": true,
     "packNpmRelationList": [],
@@ -55,8 +71,8 @@
     "uglifyFileName": false,
     "uploadWithSourceMap": true,
     "packNpmManually": false,
-    "minifyWXSS": false,
-    "minifyWXML": false,
+    "minifyWXSS": true,
+    "minifyWXML": true,
     "localPlugins": false,
     "condition": false,
     "swc": false,

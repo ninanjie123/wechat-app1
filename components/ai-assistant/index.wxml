@@ -1,7 +1,34 @@
 <view class="ai-assistant">
-  <!-- 悬浮按钮 -->
-  <view class="fab" bindtap="toggle" hidden="{{visible}}">
-    <image class="fab-icon" src="/icons/bot2.svg" mode="aspectFit" />
+  <!-- 悬浮按钮 + 粒子 -->
+  <view class="fab-wrap" hidden="{{visible}}">
+    <view class="fab-particles">
+      <!-- 呼吸光晕 -->
+      <view class="particle particle--glow-ring"></view>
+      <!-- 远层粒子 30个 -->
+      <view
+        class="particle particle--radiate particle--far"
+        wx:for="{{radiateFar}}"
+        wx:key="index"
+        style="--x:{{item.x}}rpx; --y:{{item.y}}rpx; --d:{{item.delay}}s; --h:{{item.hue}};"
+      ></view>
+      <!-- 中层粒子 20个 -->
+      <view
+        class="particle particle--radiate particle--mid"
+        wx:for="{{radiateMid}}"
+        wx:key="index"
+        style="--x:{{item.x}}rpx; --y:{{item.y}}rpx; --d:{{item.delay}}s; --h:{{item.hue}};"
+      ></view>
+      <!-- 近层粒子 12个 -->
+      <view
+        class="particle particle--radiate particle--near"
+        wx:for="{{radiateNear}}"
+        wx:key="index"
+        style="--x:{{item.x}}rpx; --y:{{item.y}}rpx; --d:{{item.delay}}s; --h:{{item.hue}};"
+      ></view>
+    </view>
+    <view class="fab" bindtap="toggle">
+      <image class="fab-icon" src="/icons/bot2.svg" mode="aspectFit" />
+    </view>
   </view>
 
   <!-- 遮罩 + 弹窗 -->
@@ -64,14 +91,13 @@
           placeholder="输入问题…"
           bindinput="onInput"
           bindconfirm="onSend"
-          confirm-type="send"
+          confirm-type="done"
           disabled="{{sending}}"
-          adjust-position="{{false}}"
+          adjust-position="{{true}}"
           maxlength="500"
         />
         <view class="input-bar__btn {{inputValue ? 'input-bar__btn--active' : ''}}" bindtap="onSend">
-          <image class="icon--sm" src="/icons/send.svg" mode="aspectFit" wx:if="{{inputValue}}" />
-          <text wx:else>发送</text>
+          <text>发送</text>
         </view>
       </view>
     </view>

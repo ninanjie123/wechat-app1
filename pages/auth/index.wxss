@@ -1,0 +1,160 @@
+/**pages/auth/index.wxss — 口令验证页样式 **/
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: linear-gradient(160deg, #0d9488 0%, #14b8a6 40%, #f0fdfa 40%, var(--color-bg) 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 600rpx;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  padding: 64rpx 48rpx 48rpx;
+  box-shadow: 0 16rpx 48rpx rgba(13, 148, 136, 0.18), 0 4rpx 16rpx rgba(19, 26, 38, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Logo */
+.auth-card__logo {
+  margin-bottom: var(--space-3);
+}
+
+.auth-card__logo-inner {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0d9488, #14b8a6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(13, 148, 136, 0.3);
+}
+
+.auth-card__logo-icon {
+  width: 52rpx;
+  height: 52rpx;
+}
+
+/* 标题 */
+.auth-card__title {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  letter-spacing: 0.04em;
+  margin-bottom: 8rpx;
+}
+
+.auth-card__subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+  margin-bottom: 40rpx;
+}
+
+/* 输入框 */
+.auth-card__input-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 2rpx solid var(--color-border-light);
+  background: var(--color-bg);
+  transition: border-color 0.2s;
+}
+
+.auth-card__input-wrap:focus-within {
+  border-color: #14b8a6;
+}
+
+.auth-card__input {
+  flex: 1;
+  height: 100%;
+  font-size: 30rpx;
+  color: var(--color-text-primary);
+}
+
+/* 按钮 */
+.auth-card__btn {
+  width: 100%;
+  height: 88rpx;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+
+.auth-card__btn--active {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  color: #fff;
+  box-shadow: 0 6rpx 20rpx rgba(13, 148, 136, 0.35);
+}
+
+.auth-card__btn--active:active {
+  transform: scale(0.97);
+  opacity: 0.9;
+}
+
+.auth-card__spinner {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+/* 错误提示 */
+.auth-card__error {
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-red-subtle);
+}
+
+.auth-card__error text {
+  font-size: var(--text-xs);
+  color: var(--color-red);
+}
+
+/* 冷却倒计时 */
+.auth-card__cooldown {
+  width: 100%;
+  margin-top: var(--space-2);
+  text-align: center;
+}
+
+.auth-card__cooldown text {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+/* 底部提示 */
+.auth-card__footer {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  margin-top: 32rpx;
+  opacity: 0.7;
+}
+
+/* 抖动动画 */
+.shake {
+  animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-8rpx); }
+  20%, 40%, 60%, 80% { transform: translateX(8rpx); }
+}

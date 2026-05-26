@@ -4,11 +4,24 @@
 }
 
 /* ── 悬浮按钮 ── */
-.fab {
+.fab-wrap {
   position: fixed;
   right: 30rpx;
   top: 72%;
   z-index: 9999;
+  width: 96rpx;
+  height: 96rpx;
+  transform: translateY(-50%);
+}
+
+.fab-wrap:active .fab {
+  transform: scale(0.92);
+}
+
+.fab {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 96rpx;
   height: 96rpx;
   border-radius: 50%;
@@ -17,16 +30,117 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: translateY(-50%);
+  z-index: 2;
+  transition: transform 0.15s ease;
+  animation: fabBreathe 3s ease-in-out infinite;
 }
 
-.fab:active {
-  transform: translateY(-50%) scale(0.92);
+@keyframes fabBreathe {
+  0%, 100% {
+    box-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.12), 0 0 0 rgba(20, 184, 166, 0);
+  }
+  50% {
+    box-shadow: 0 6rpx 28rpx rgba(0, 0, 0, 0.18), 0 0 40rpx rgba(20, 184, 166, 0.35);
+  }
 }
 
 .fab-icon {
   width: 72rpx;
   height: 72rpx;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── 粒子容器 ── */
+.fab-particles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 1;
+}
+
+/* ── 粒子通用 ── */
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* ── 呼吸光晕 ── */
+.particle--glow-ring {
+  width: 130rpx;
+  height: 130rpx;
+  top: -65rpx;
+  left: -65rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.3) 0%, rgba(45, 212, 191, 0.1) 45%, transparent 70%);
+  animation: glowBreath 3s ease-in-out infinite;
+}
+
+@keyframes glowBreath {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.35);
+  }
+}
+
+/* ── 辐射粒子 ── */
+.particle--radiate {
+  opacity: 0;
+  animation-name: radiateOut;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+  animation-delay: var(--d);
+}
+
+.particle--far {
+  width: 10rpx;
+  height: 10rpx;
+  top: -5rpx;
+  left: -5rpx;
+  background: hsl(var(--h), 75%, 52%);
+  box-shadow: 0 0 6rpx hsl(var(--h), 75%, 52%);
+  animation-duration: 3.2s;
+}
+
+.particle--mid {
+  width: 7rpx;
+  height: 7rpx;
+  top: -3rpx;
+  left: -3rpx;
+  background: hsl(var(--h), 65%, 56%);
+  box-shadow: 0 0 4rpx hsl(var(--h), 65%, 56%);
+  animation-duration: 2.8s;
+}
+
+.particle--near {
+  width: 5rpx;
+  height: 5rpx;
+  top: -2rpx;
+  left: -2rpx;
+  background: hsl(var(--h), 60%, 60%);
+  box-shadow: 0 0 3rpx hsl(var(--h), 60%, 60%);
+  animation-duration: 1.8s;
+}
+
+@keyframes radiateOut {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2);
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) scale(0.35);
+  }
 }
 
 /* ── 遮罩 ── */
@@ -100,6 +214,7 @@
 /* ── 聊天列表 ── */
 .chat-list {
   flex: 1;
+  min-height: 0;
   padding: var(--space-3);
 }
 

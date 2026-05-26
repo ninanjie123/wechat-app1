@@ -8,17 +8,21 @@
     <!-- 页面头部：标题 + 导出 -->
     <view class="page-header">
       <text class="page-header__title">项目清算</text>
-      <view class="page-header__export" bindtap="onExport">导出Excel</view>
+      <view class="page-header__export {{exporting ? 'page-header__export--loading' : ''}}" bindtap="onExport">
+        <view class="export-spinner" wx:if="{{exporting}}"></view>
+        <text>{{exporting ? '导出中…' : '导出Excel'}}</text>
+      </view>
     </view>
 
     <!-- Tab switcher — 圆角分段控制器 -->
     <view class="tab-bar">
+      <view class="tab-bar__track" style="transform: translateX({{tab === 'standard' ? 0 : '100%'}});"></view>
       <view class="tab-bar__item {{tab === 'standard' ? 'tab-bar__item--active' : ''}}" data-tab="standard" bindtap="onSwitchTab">费用明细</view>
       <view class="tab-bar__item {{tab === 'stats' ? 'tab-bar__item--active' : ''}}" data-tab="stats" bindtap="onSwitchTab">项目统计</view>
     </view>
 
     <!-- ═══════════ 费用明细 ═══════════ -->
-    <block wx:if="{{tab === 'standard'}}">
+    <view class="tab-panel" wx:if="{{tab === 'standard'}}">
       <!-- 年份选择 -->
       <view class="section">
         <text class="section__label">选择年份</text>
@@ -99,10 +103,10 @@
         <text class="empty-state__title">请选择年份和费用类型</text>
         <text class="empty-state__desc">选择后将显示费用明细和计算公式</text>
       </view>
-    </block>
+    </view>
 
     <!-- ═══════════ 项目统计 ═══════════ -->
-    <block wx:if="{{tab === 'stats'}}">
+    <view class="tab-panel" wx:if="{{tab === 'stats'}}">
       <!-- 年份选择 -->
       <view class="section">
         <text class="section__label">选择年份</text>
@@ -171,7 +175,7 @@
         <text class="empty-state__title">暂无项目数据</text>
         <text class="empty-state__desc">请先在「数据管理」中导入工程编号</text>
       </view>
-    </block>
+    </view>
   </block>
 
   <ai-assistant />

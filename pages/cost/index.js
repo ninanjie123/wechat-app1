@@ -43,6 +43,7 @@ Page({
     projectStats: [],
     statsYear: 0,
     statsSummary: { cpe: 0, board: 0, uplink: 0, totalAmount: 0 },
+    exporting: false,
   },
 
   _loaded: false,
@@ -69,6 +70,9 @@ Page({
   },
 
   onShow: function() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 3 });
+    }
     // 避免每次切 Tab 都重新加载数据
     if (this._loaded) {
       this.refreshStatus();
@@ -218,7 +222,8 @@ Page({
 
   onExport: function() {
     var that = this;
-    wx.showLoading({ title: '生成中...', mask: true });
+    if (that.data.exporting) return;
+    that.setData({ exporting: true });
 
     data.loadProjectChunks().then(function() {
       try {
@@ -248,7 +253,7 @@ Page({
         try { fs.unlinkSync(filePath); } catch (e) { /* ignore */ }
         fs.writeFileSync(filePath, toArrayBuffer(wbout));
 
-        wx.hideLoading();
+        that.setData({ exporting: false });
         wx.openDocument({
           filePath: filePath,
           showMenu: true,
@@ -259,12 +264,12 @@ Page({
           }
         });
       } catch (e) {
-        wx.hideLoading();
+        that.setData({ exporting: false });
         console.error('导出失败:', e);
         wx.showToast({ title: '导出失败，请重试', icon: 'none' });
       }
     }).catch(function(err) {
-      wx.hideLoading();
+      that.setData({ exporting: false });
       console.error('数据加载失败:', err);
       wx.showToast({ title: '数据加载失败，请稍后重试', icon: 'none' });
     });

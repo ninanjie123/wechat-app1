@@ -3,6 +3,7 @@
 
   <!-- Hero 区域 -->
   <view class="hero">
+    <view class="hero__wave"></view>
     <view class="hero__inner">
       <text class="hero__title">CPE 工单管理</text>
       <text class="hero__subtitle">海缆 CPE 项目数据总览</text>
@@ -32,11 +33,22 @@
       </view>
     </view>
 
+    <!-- ═══════════ 数据更新时间 ═══════════ -->
+    <view class="update-bar">
+      <image class="icon--xs" src="/icons/clock.svg" mode="aspectFit" />
+      <view class="update-bar__list">
+        <view class="update-bar__row" wx:for="{{updateTimes}}" wx:key="label">
+          <text class="update-bar__label">{{item.label}}</text>
+          <text class="update-bar__time {{item.imported ? '' : 'update-bar__time--default'}}">{{item.timeStr}}</text>
+        </view>
+      </view>
+    </view>
+
     <!-- ═══════════ 紧急待处理 — 最近活跃工单 ═══════════ -->
-    <view class="card" wx:if="{{recentOrders.length > 0}}">
+    <view class="card {{cardEnter ? 'card--enter' : ''}}" style="animation-delay:0ms;" wx:if="{{recentOrders.length > 0}}">
       <view class="card__header">
         <view class="flex align-center">
-          <image class="icon--md" src="/icons/bell.svg" mode="aspectFit" style="margin-right:8rpx;" />
+          <view class="bell-wrap"><image class="bell-icon" src="/icons/lingdang.svg" mode="aspectFit" /></view>
           <text class="card__title">紧急待处理</text>
           <view class="card__badge" wx:if="{{activeOrderCount > 0}}">{{activeOrderCount}}</view>
         </view>
@@ -61,22 +73,22 @@
     </view>
 
     <!-- ═══════════ 工单类型分布 ═══════════ -->
-    <view class="card tappable" bindtap="goToOrders">
+    <view class="card tappable {{cardEnter ? 'card--enter' : ''}}" style="animation-delay:80ms;" bindtap="goToOrders">
       <view class="card__header">
         <text class="card__tag card__tag--teal">待做工单</text>
         <text class="card__action">查看全部 →</text>
       </view>
       <view class="card__body">
-        <view class="chips" wx:if="{{orderStats.typeStats}}">
-          <view class="chip" wx:for="{{orderStats.typeStats}}" wx:for-item="count" wx:for-index="type" wx:key="type">
-            {{type}}<text class="chip__num">{{count}}</text>
+        <view class="chips" wx:if="{{orderStats.chipList.length > 0}}">
+          <view class="chip {{cardEnter ? 'chip--fly' : ''}}" style="animation-delay:{{index * 60 + 150}}ms;background:{{item.bg}};color:{{item.color}};" wx:for="{{orderStats.chipList}}" wx:key="type" wx:for-index="index">
+            {{item.type}}<text class="chip__num">{{item.count}}</text>
           </view>
         </view>
       </view>
     </view>
 
     <!-- ═══════════ 工程进度 ═══════════ -->
-    <view class="card tappable" bindtap="goToProjects">
+    <view class="card tappable {{cardEnter ? 'card--enter' : ''}}" style="animation-delay:160ms;" bindtap="goToProjects">
       <view class="card__header">
         <text class="card__tag card__tag--purple">工程编号</text>
         <text class="card__action">查看全部 →</text>
@@ -87,20 +99,20 @@
           <text class="amount amount--xl" style="color:var(--color-brand);">{{projectStats.total || 0}}</text>
           <text class="card__highlight-unit">条</text>
         </view>
-        <view class="progress-list" wx:if="{{projectStats.statusStats}}">
-          <view class="progress-row" wx:for="{{projectStats.statusStats}}" wx:for-item="count" wx:for-index="status" wx:key="status">
-            <text class="progress-row__label">{{status}}</text>
+        <view class="progress-list" wx:if="{{statusStatsArray.length > 0}}">
+          <view class="progress-row {{cardEnter ? 'progress-row--fly' : ''}}" style="animation-delay:{{item.idx * 60 + 230}}ms;" wx:for="{{statusStatsArray}}" wx:key="status">
+            <text class="progress-row__label">{{item.status}}</text>
             <view class="progress-row__bar">
-              <view class="progress-row__fill" style="width:{{count / projectStats.total * 100}}%;"></view>
+              <view class="progress-row__fill" style="width:{{item.count / projectStats.total * 100}}%;"></view>
             </view>
-            <text class="progress-row__num">{{count}}</text>
+            <text class="progress-row__num">{{item.count}}</text>
           </view>
         </view>
       </view>
     </view>
 
     <!-- ═══════════ 饼图 ═══════════ -->
-    <view class="card" wx:if="{{hasCharts}}">
+    <view class="card {{cardEnter ? 'card--enter' : ''}}" style="animation-delay:240ms;" wx:if="{{hasCharts}}">
       <view class="card__header">
         <text class="card__title">工单类型分布</text>
       </view>
