@@ -2,6 +2,18 @@
 const XLSX = require('../../libs/xlsx');
 const { resetDataCache, clearCloudCollection, importToCloud } = require('../../utils/data');
 
+var STORAGE_KEYS = [
+  'imported_projects', 'imported_orders', 'imported_costs',
+  'last_import_time_projects', 'last_import_time_orders', 'last_import_time_costs',
+];
+
+function localClear() {
+  for (var i = 0; i < STORAGE_KEYS.length; i++) {
+    wx.removeStorageSync(STORAGE_KEYS[i]);
+  }
+  resetDataCache();
+}
+
 // Excel 列名 → 数据字段映射
 const PROJECT_FIELD_MAP = {
   '序号': 'seq',
@@ -124,6 +136,7 @@ Page({
 
   // ── 导入工程编号 ──
   onImportProjects() {
+    if (this.data.importing) return;
     var that = this;
     that.chooseAndParse('projects', function(workbook) {
       var allProjects = [];
@@ -141,6 +154,7 @@ Page({
 
   // ── 导入待做工单 ──
   onImportOrders() {
+    if (this.data.importing) return;
     var that = this;
     that.chooseAndParse('orders', function(workbook) {
       var sheetName = workbook.SheetNames[0];
@@ -150,6 +164,7 @@ Page({
 
   // ── 导入项目清算 ──
   onImportCosts() {
+    if (this.data.importing) return;
     var that = this;
     that.chooseAndParse('costs', function(workbook) {
       var years = [];
@@ -270,25 +285,13 @@ Page({
             clearCloudCollection('projects'),
             clearCloudCollection('orders'),
             clearCloudCollection('costs'),
-          ]).then(() => {
-            wx.removeStorageSync('imported_projects');
-            wx.removeStorageSync('imported_orders');
-            wx.removeStorageSync('imported_costs');
-            wx.removeStorageSync('last_import_time_projects');
-            wx.removeStorageSync('last_import_time_orders');
-            wx.removeStorageSync('last_import_time_costs');
-            resetDataCache();
+          ]).then(function() {
+            localClear();
             that.refreshStatus();
             wx.hideLoading();
             wx.showToast({ title: '已全部清除', icon: 'none' });
-          }).catch(() => {
-            wx.removeStorageSync('imported_projects');
-            wx.removeStorageSync('imported_orders');
-            wx.removeStorageSync('imported_costs');
-            wx.removeStorageSync('last_import_time_projects');
-            wx.removeStorageSync('last_import_time_orders');
-            wx.removeStorageSync('last_import_time_costs');
-            resetDataCache();
+          }).catch(function() {
+            localClear();
             that.refreshStatus();
             wx.hideLoading();
             wx.showToast({ title: '已本地清除（云端清除失败）', icon: 'none' });

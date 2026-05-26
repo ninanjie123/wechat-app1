@@ -1,8 +1,8 @@
 // pages/cost/index.js — 项目清算页
-var data = require('../../utils/data');
-var XLSX = require('../../libs/xlsx');
+const data = require('../../utils/data');
+const XLSX = require('../../libs/xlsx');
 
-var COST_TYPE_MAP = {
+const COST_TYPE_MAP = {
   '新建': '仅 CPE 安装',
   '扩容': '扩容板卡',
 };
@@ -23,6 +23,41 @@ function fmtMoney(n) {
   return (Math.round(n * 100) / 100).toFixed(2);
 }
 
+// 按年度对工程进行分组并计算费用，供 calcProjectStats 和 buildStatsSheet 复用
+function _groupCostProjects(year) {
+  var yearPrefix = String(year).slice(2) + 'SH';
+  var allProjects = data.searchProjects({});
+  var costs = data.getCostStandards(year);
+  var costMap = {};
+  for (var c = 0; c < costs.length; c++) {
+    costMap[costs[c].name] = costs[c];
+  }
+
+  var projectMap = {};
+  for (var i = 0; i < allProjects.length; i++) {
+    var p = allProjects[i];
+    var ss = p.sourceSheet || '';
+    if (ss.indexOf(yearPrefix) !== 0) continue;
+    var pno = p.newProjectNo;
+    if (!pno || /[^\x00-\x7F]/.test(pno)) continue;
+    var ct = mapToCostType(p.installType);
+    if (!ct) continue;
+
+    if (!projectMap[pno]) {
+      projectMap[pno] = { cpe: 0, board: 0, uplink: 0 };
+    }
+    if (ct === '仅 CPE 安装') projectMap[pno].cpe++;
+    else if (ct === '扩容板卡') projectMap[pno].board++;
+    else if (ct === '仅配置上联') projectMap[pno].uplink++;
+  }
+
+  var cpeCost = costMap['仅 CPE 安装'] ? costMap['仅 CPE 安装'].discountedTotal : 0;
+  var boardCost = costMap['扩容板卡'] ? costMap['扩容板卡'].discountedTotal : 0;
+  var uplinkCost = costMap['仅配置上联'] ? costMap['仅配置上联'].discountedTotal : 0;
+
+  return { projectMap: projectMap, cpeCost: cpeCost, boardCost: boardCost, uplinkCost: uplinkCost };
+}
+
 function toArrayBuffer(uint8) {
   if (!(uint8 instanceof Uint8Array)) {
     uint8 = new Uint8Array(uint8);
@@ -37,7 +72,7 @@ Page({
     selectedYear: 0,
     selectedType: '',
     costInfo: null,
-    years: [2024, 2025],
+    years: [],
     types: ['仅 CPE 安装', '扩容板卡', '仅配置上联'],
     formulaNotes: '',
     projectStats: [],
@@ -50,11 +85,18 @@ Page({
 
   loadCostData: function() {
     var that = this;
-    // 成本页仅需核心数据（费用标准 + 待做工单 + 工程汇总，~3KB），
-    // 不需要加载全部工程分片（~238KB）
     data.loadCore().then(function() {
-      that.setData({ loading: false });
-      that.onSelectYear({ currentTarget: { dataset: { year: 2025 } } });
+      // 从实际费用数据中派生可用年度
+      var allCosts = data.getCostStandards();
+      var yearSet = {};
+      for (var i = 0; i < allCosts.length; i++) {
+        if (allCosts[i].year) yearSet[allCosts[i].year] = true;
+      }
+      var years = Object.keys(yearSet).map(Number).sort();
+      if (!years.length) years = [2025];
+
+      that.setData({ loading: false, years: years });
+      that.onSelectYear({ currentTarget: { dataset: { year: years[years.length - 1] } } });
       that.onSelectType({ currentTarget: { dataset: { type: '仅 CPE 安装' } } });
       that.calcProjectStats();
     }).catch(function(err) {
@@ -148,53 +190,17 @@ Page({
   calcProjectStats: function() {
     var that = this;
     data.loadProjectChunks().then(function() {
-      var projects = data.searchProjects({});
       var year = that.data.statsYear || that.data.years[that.data.years.length - 1];
       if (!that.data.statsYear) that.setData({ statsYear: year });
 
-      // Filter projects by year: match sourceSheet starting with year's last 2 digits + "SH"
-      var yearPrefix = String(year).slice(2) + 'SH';
-      var filtered = [];
-      for (var i = 0; i < projects.length; i++) {
-        var ss = projects[i].sourceSheet || '';
-        if (ss.indexOf(yearPrefix) === 0) filtered.push(projects[i]);
-      }
-
-      var costs = data.getCostStandards(year);
-      var costMap = {};
-      for (var c = 0; c < costs.length; c++) {
-        costMap[costs[c].name] = costs[c];
-      }
-
-      // Group by project number (skip values containing Chinese characters)
-      var projectMap = {};
-      for (var j = 0; j < filtered.length; j++) {
-        var p = filtered[j];
-        var pno = p.newProjectNo;
-        if (!pno || /[^\x00-\x7F]/.test(pno)) continue;
-        var ct = mapToCostType(p.installType);
-        if (!ct) continue;
-
-        if (!projectMap[pno]) {
-          projectMap[pno] = { cpe: 0, board: 0, uplink: 0 };
-        }
-        if (ct === '仅 CPE 安装') projectMap[pno].cpe++;
-        else if (ct === '扩容板卡') projectMap[pno].board++;
-        else if (ct === '仅配置上联') projectMap[pno].uplink++;
-      }
-
-      // Calculate amounts
-      var cpeCost = costMap['仅 CPE 安装'] ? costMap['仅 CPE 安装'].discountedTotal : 0;
-      var boardCost = costMap['扩容板卡'] ? costMap['扩容板卡'].discountedTotal : 0;
-      var uplinkCost = costMap['仅配置上联'] ? costMap['仅配置上联'].discountedTotal : 0;
-
+      var g = _groupCostProjects(year);
       var summary = { cpe: 0, board: 0, uplink: 0, totalAmount: 0 };
       var statsList = [];
-      var keys = Object.keys(projectMap).sort();
+      var keys = Object.keys(g.projectMap).sort();
       for (var k = 0; k < keys.length; k++) {
         var pno = keys[k];
-        var m = projectMap[pno];
-        var amount = toFixed2(m.cpe * cpeCost + m.board * boardCost + m.uplink * uplinkCost);
+        var m = g.projectMap[pno];
+        var amount = toFixed2(m.cpe * g.cpeCost + m.board * g.boardCost + m.uplink * g.uplinkCost);
         statsList.push({
           projectNo: pno,
           cpe: m.cpe,
@@ -206,7 +212,7 @@ Page({
         summary.board += m.board;
         summary.uplink += m.uplink;
       }
-      summary.totalAmount = fmtMoney(summary.cpe * cpeCost + summary.board * boardCost + summary.uplink * uplinkCost);
+      summary.totalAmount = fmtMoney(summary.cpe * g.cpeCost + summary.board * g.boardCost + summary.uplink * g.uplinkCost);
 
       that.setData({ projectStats: statsList, statsSummary: summary });
     });
@@ -277,8 +283,14 @@ Page({
 
   buildCostSheet: function() {
     var COST_TYPES = ['仅 CPE 安装', '扩容板卡', '仅配置上联'];
-    var YEARS = [2024, 2025];
     var rows = [];
+    var allCosts = data.getCostStandards();
+    var yearSet = {};
+    for (var i = 0; i < allCosts.length; i++) {
+      if (allCosts[i].year) yearSet[allCosts[i].year] = true;
+    }
+    var YEARS = Object.keys(yearSet).map(Number).sort();
+    if (!YEARS.length) YEARS = [2025];
     rows.push(['年度', '费用类型', '建筑安装工程费(元)', '折扣率', '折后建安(元)', '安全生产费(元)', '合计(元)', '折后合计(含税)']);
 
     for (var yi = 0; yi < YEARS.length; yi++) {
@@ -307,56 +319,29 @@ Page({
   },
 
   buildStatsSheet: function() {
-    var COST_TYPES = ['仅 CPE 安装', '扩容板卡', '仅配置上联'];
-    var YEARS = [2024, 2025];
     var rows = [];
-    var allProjects = data.searchProjects({});
+    var allCosts = data.getCostStandards();
+    var yearSet = {};
+    for (var i = 0; i < allCosts.length; i++) {
+      if (allCosts[i].year) yearSet[allCosts[i].year] = true;
+    }
+    var YEARS = Object.keys(yearSet).map(Number).sort();
+    if (!YEARS.length) YEARS = [2025];
 
     for (var yi = 0; yi < YEARS.length; yi++) {
       var year = YEARS[yi];
-      var yearPrefix = String(year).slice(2) + 'SH';
-
-      var filtered = [];
-      for (var i = 0; i < allProjects.length; i++) {
-        var ss = allProjects[i].sourceSheet || '';
-        if (ss.indexOf(yearPrefix) === 0) filtered.push(allProjects[i]);
-      }
-
-      var costs = data.getCostStandards(year);
-      var costMap = {};
-      for (var c = 0; c < costs.length; c++) {
-        costMap[costs[c].name] = costs[c];
-      }
-
-      var projectMap = {};
-      for (var j = 0; j < filtered.length; j++) {
-        var p = filtered[j];
-        var pno = p.newProjectNo;
-        if (!pno || /[^\x00-\x7F]/.test(pno)) continue;
-        var ct = mapToCostType(p.installType);
-        if (!ct) continue;
-        if (!projectMap[pno]) {
-          projectMap[pno] = { cpe: 0, board: 0, uplink: 0 };
-        }
-        if (ct === '仅 CPE 安装') projectMap[pno].cpe++;
-        else if (ct === '扩容板卡') projectMap[pno].board++;
-        else if (ct === '仅配置上联') projectMap[pno].uplink++;
-      }
-
-      var cpeCost = costMap['仅 CPE 安装'] ? costMap['仅 CPE 安装'].discountedTotal : 0;
-      var boardCost = costMap['扩容板卡'] ? costMap['扩容板卡'].discountedTotal : 0;
-      var uplinkCost = costMap['仅配置上联'] ? costMap['仅配置上联'].discountedTotal : 0;
+      var g = _groupCostProjects(year);
 
       rows.push([year + '年各工程编号及数量金额', '', '', '', '']);
       rows.push(['工程编号', 'CPE安装(个)', '扩容板卡(个)', '配置上联(个)', '金额(元)']);
 
       var summary = { cpe: 0, board: 0, uplink: 0, totalAmount: 0 };
-      var keys = Object.keys(projectMap).sort();
+      var keys = Object.keys(g.projectMap).sort();
 
       for (var k = 0; k < keys.length; k++) {
         var pno = keys[k];
-        var m = projectMap[pno];
-        var amount = toFixed2(m.cpe * cpeCost + m.board * boardCost + m.uplink * uplinkCost);
+        var m = g.projectMap[pno];
+        var amount = toFixed2(m.cpe * g.cpeCost + m.board * g.boardCost + m.uplink * g.uplinkCost);
         rows.push([pno, m.cpe, m.board, m.uplink, amount]);
         summary.cpe += m.cpe;
         summary.board += m.board;

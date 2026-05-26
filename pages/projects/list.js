@@ -1,11 +1,12 @@
 // pages/projects/list.js — 工程编号查询页
-var data = require('../../utils/data');
-var heti = require('../../utils/heti-spacing');
+const data = require('../../utils/data');
+const heti = require('../../utils/heti-spacing');
+const { debounce } = require('../../utils/debounce');
 
-var INSTALL_GROUPS = ['新建', '扩容', '上联/优化', '其他'];
-var DEVICE_GROUPS = ['1800Ⅰ', '1800Ⅱ', '1800Ⅴ', '其他'];
-var BOARD_TYPES = ['EMS10', 'EG10', 'EX4', 'SLNO', 'EC1', 'TTA'];
-var BOARD_GROUPS = ['EMS10', 'EG10', 'EX4', 'SLNO', '其他板卡', '无板卡'];
+const INSTALL_GROUPS = ['新建', '扩容', '上联/优化', '其他'];
+const DEVICE_GROUPS = ['1800Ⅰ', '1800Ⅱ', '1800Ⅴ', '其他'];
+const BOARD_TYPES = ['EMS10', 'EG10', 'EX4', 'SLNO', 'EC1', 'TTA'];
+const BOARD_GROUPS = ['EMS10', 'EG10', 'EX4', 'SLNO', '其他板卡', '无板卡'];
 
 function groupInstallType(raw) {
   if (!raw) return '其他';
@@ -86,7 +87,6 @@ Page({
     showFilter: false,
   },
 
-  _debounceTimer: null,
   _hasLoaded: false,
 
   loadProjects: function() {
@@ -105,8 +105,10 @@ Page({
   },
 
   onLoad: function() {
-    this._hasLoaded = true;
-    this.loadProjects();
+    var that = this;
+    that._hasLoaded = true;
+    that._debouncedSearch = debounce(function() { that.doSearch(); }, 300);
+    that.loadProjects();
   },
 
   onShow: function() {
@@ -125,10 +127,8 @@ Page({
   },
 
   onSearchInput: function(e) {
-    var that = this;
-    that.setData({ keyword: e.detail.value });
-    clearTimeout(this._debounceTimer);
-    this._debounceTimer = setTimeout(function() { that.doSearch(); }, 300);
+    this.setData({ keyword: e.detail.value });
+    this._debouncedSearch();
   },
 
   onClearKeyword: function() {
@@ -191,6 +191,8 @@ Page({
 
   onTapProject: function(e) {
     var idx = e.currentTarget.dataset.index;
+    var app = getApp();
+    app.globalData._currentProjects = this.data.projects;
     wx.navigateTo({
       url: '/pages/projects/detail?index=' + idx,
     });

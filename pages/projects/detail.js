@@ -12,9 +12,13 @@ Page({
   },
 
   onLoad(options) {
+    const that = this;
     const idx = parseInt(options.index);
     loadData().then(() => {
-      const list = searchProjects({});
+      // 优先从列表页缓存的当前视图获取
+      const app = getApp();
+      const cached = (app.globalData._currentProjects || []);
+      const list = cached.length ? cached : searchProjects({});
       const project = list[idx];
       if (!project) {
         wx.showToast({ title: '记录不存在', icon: 'none' });

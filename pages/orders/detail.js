@@ -2,7 +2,6 @@
 const { getPendingOrders } = require('../../utils/data');
 const { addSpacing } = require('../../utils/heti-spacing');
 
-
 Page({
   data: {
     loading: true,
@@ -12,8 +11,12 @@ Page({
   },
 
   onLoad(options) {
-    const orders = getPendingOrders();
-    const order = orders[parseInt(options.index)];
+    const idx = parseInt(options.index);
+    const app = getApp();
+    // 优先从列表页缓存的当前视图获取，避免数据变更导致索引进位
+    const cached = (app.globalData._currentOrders || []);
+    const order = cached[idx] || getPendingOrders()[idx];
+
     if (!order) {
       wx.showToast({ title: '工单不存在', icon: 'none' });
       return;

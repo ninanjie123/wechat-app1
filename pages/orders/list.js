@@ -1,8 +1,9 @@
 // pages/orders/list.js — 待做工单列表页
-var data = require('../../utils/data');
-var heti = require('../../utils/heti-spacing');
+const data = require('../../utils/data');
+const heti = require('../../utils/heti-spacing');
+const { debounce } = require('../../utils/debounce');
 
-var typeClassMap = {
+const typeClassMap = {
   '未能安装': 'tag-red',
   '未安排施工': 'tag-orange',
   '计划施工': 'tag-blue',
@@ -11,7 +12,7 @@ var typeClassMap = {
   '合计': 'tag-purple',
 };
 
-var tagColorMap = {
+const tagColorMap = {
   'tag-red':    { tagColor: '#dc2626', tagColorName: 'red' },
   'tag-orange': { tagColor: '#d97706', tagColorName: 'orange' },
   'tag-blue':   { tagColor: '#2563eb', tagColorName: 'blue' },
@@ -33,7 +34,6 @@ function enrichOrder(o) {
 }
 
 Page({
-  _debounceTimer: null,
   _hasLoaded: false,
 
   data: {
@@ -95,8 +95,10 @@ Page({
   },
 
   onLoad: function() {
-    this._hasLoaded = true;
-    this.loadOrders();
+    var that = this;
+    that._hasLoaded = true;
+    that._debouncedSearch = debounce(function() { that.doSearch(); }, 300);
+    that.loadOrders();
   },
 
   onShow: function() {
@@ -147,12 +149,8 @@ Page({
   },
 
   onSearchInput: function(e) {
-    var that = this;
     this.setData({ keyword: e.detail.value });
-    clearTimeout(this._debounceTimer);
-    this._debounceTimer = setTimeout(function() {
-      that.doSearch();
-    }, 300);
+    this._debouncedSearch();
   },
 
   onClearKeyword: function() {
@@ -178,6 +176,8 @@ Page({
 
   onTapOrder: function(e) {
     var idx = e.currentTarget.dataset.index;
+    var app = getApp();
+    app.globalData._currentOrders = this.data.orders;
     wx.navigateTo({
       url: '/pages/orders/detail?index=' + idx,
     });

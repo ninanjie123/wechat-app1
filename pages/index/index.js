@@ -1,24 +1,13 @@
 // pages/index/index.js — 首页 Dashboard
-var data = require('../../utils/data');
+const data = require('../../utils/data');
 
-var PIE_COLORS = [
+const PIE_COLORS = [
   '#f2a5b5', '#b8d9e6', '#c1e1c1', '#f7dcb4', '#d4b8d9',
   '#f9c9a8', '#a8d8c8', '#e8c4d0', '#b5c9e8', '#f5d5c6',
 ];
 
 // 活跃状态：需要关注
-var ACTIVE_STATUSES = ['计划施工', '正在施工'];
-
-// 工单类型 chip 配色：不同状态使用不同颜色区分
-var CHIP_COLORS = {
-  '未能安装':   { bg: '#fee2e2', text: '#dc2626' },
-  '未安排施工': { bg: '#fef3c7', text: '#b45309' },
-  '计划施工':   { bg: '#dbeafe', text: '#2563eb' },
-  '正在施工':   { bg: '#d1fae5', text: '#047857' },
-  '未完成':     { bg: '#f1f5f9', text: '#64748b' },
-  '未知':       { bg: '#ede9fe', text: '#7c3aed' },
-};
-var CHIP_DEFAULT_COLOR = { bg: '#ccfbf1', text: '#0f766e' };
+const ACTIVE_STATUSES = ['计划施工', '正在施工'];
 
 Page({
   data: {
@@ -35,50 +24,6 @@ Page({
     chartVisible: true,       // 控制 canvas native 组件显隐，避免导航时悬浮
     cardEnter: true,          // 卡片入场动画开关
     updateTimes: [],          // 三类数据的更新时间 [{label, timeStr}]
-  },
-
-  calcOrderStats: function(orders) {
-    var typeStats = {};
-    var totalOrders = 0;
-    var totalQuantity = 0;
-    var activeOrders = 0;
-    var summaryQty = 0;
-
-    for (var i = 0; i < orders.length; i++) {
-      if (orders[i].type === '合计') {
-        summaryQty = Number(orders[i].quantity) || 0;
-        break;
-      }
-    }
-
-    for (var j = 0; j < orders.length; j++) {
-      var o = orders[j];
-      if (!o.orderName && o.type !== '合计') continue;
-      var t = o.status || o.type || '未知';
-      typeStats[t] = (typeStats[t] || 0) + 1;
-      totalOrders++;
-      var qty = Number(o.quantity);
-      if (!qty || qty <= 0) qty = 1;
-      totalQuantity += qty;
-      // 统计活跃工单
-      if (ACTIVE_STATUSES.indexOf(t) !== -1) activeOrders++;
-    }
-
-    if (summaryQty > 0) {
-      totalOrders = summaryQty;
-      totalQuantity = summaryQty;
-    }
-
-    // 生成带颜色的 chip 列表
-    var chipList = [];
-    var keys = Object.keys(typeStats);
-    for (var k = 0; k < keys.length; k++) {
-      var type = keys[k];
-      var c = CHIP_COLORS[type] || CHIP_DEFAULT_COLOR;
-      chipList.push({ type: type, count: typeStats[type], bg: c.bg, color: c.text });
-    }
-
-    return { total: totalOrders, totalQuantity: totalQuantity, typeStats: typeStats, activeCount: activeOrders, chipList: chipList };
   },
 
   // 提取最近活跃工单（最多 3 条）
@@ -127,10 +72,10 @@ Page({
     };
 
     if (storedOrders && storedOrders.length) {
-      var orderStats = that.calcOrderStats(storedOrders);
       var recentOrders = that.extractRecentOrders(storedOrders);
       data.loadCore().then(function() {
         if (!that._pageVisible) return;
+        var orderStats = data.getPendingOrderStats();
         finishStats(data.getProjectStats(), orderStats, recentOrders);
       }).catch(function(err) {
         console.error('数据加载失败:', err);
@@ -141,7 +86,7 @@ Page({
       data.loadCore().then(function() {
         if (!that._pageVisible) return;
         var allOrders = data.getPendingOrders();
-        var orderStats = that.calcOrderStats(allOrders);
+        var orderStats = data.getPendingOrderStats();
         var recentOrders = that.extractRecentOrders(allOrders);
         finishStats(data.getProjectStats(), orderStats, recentOrders);
       }).catch(function(err) {
@@ -375,7 +320,7 @@ Page({
         return;
       }
       if (ordNew) {
-        this.data.orderStats = this.calcOrderStats(importedOrders);
+        this.setData({ orderStats: data.getPendingOrderStats() });
       }
       this.drawChart();
       return;
@@ -386,6 +331,19 @@ Page({
 
   onHide: function() {
     this._pageVisible = false;
+    // 释放 canvas 引用，防止页面隐藏时 canvas 仍占用资源
+    this._canvasCtx = null;
+    this._canvasNode = null;
+    this._canvasRects = null;
+  },
+
+  onUnload: function() {
+    this._canvasCtx = null;
+    this._canvasNode = null;
+    this._canvasRects = null;
+    this._total = null;
+    this._items = null;
+    this._highlightIdx = null;
   },
 
   goToOrders: function() {

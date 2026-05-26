@@ -60,7 +60,7 @@ async function clearCloudCollection(name) {
       data: { collectionName: name }
     });
     if (res.result && res.result.ok) {
-      console.log('[clearCloud] ' + name + ' 已清除 ' + res.result.deleted + ' 条旧数据');
+      // 清除成功
     } else {
       console.warn('[clearCloud] 云函数返回异常:', res);
     }
@@ -80,7 +80,7 @@ async function clearCloudCollection(name) {
         if (results[j].status === 'fulfilled') deleted++;
       }
     }
-    console.log('[clearCloud] fallback 已清除 ' + deleted + ' 条');
+    // fallback 完成
   }
 }
 
@@ -127,9 +127,7 @@ function checkStoredData() {
         DATA.pendingOrders = orders;
         DATA._usingImportedOrders = true;
       }
-      console.log('[DEBUG] 云端 projects 条数:', (projects && projects.length) || 0);
       if (projects && projects.length && projects.length >= tryGetLocalLength('imported_projects')) {
-        console.log('[DEBUG] projectNumbers ← 云端数据, 条数:', projects.length);
         DATA.projectNumbers = projects;
         DATA._usingImportedProjects = true;
       }
@@ -162,9 +160,7 @@ function loadFromLocalStorage() {
     }
     if (!DATA.projectNumbers || !DATA._usingImportedProjects) {
       var storedProjects = wx.getStorageSync('imported_projects');
-      console.log('[DEBUG] 本地 imported_projects 条数:', (storedProjects && storedProjects.length) || 0);
       if (storedProjects && storedProjects.length) {
-        console.log('[DEBUG] projectNumbers ← 本地存储, 条数:', storedProjects.length);
         DATA.projectNumbers = storedProjects;
         DATA._usingImportedProjects = true;
       }
@@ -196,9 +192,9 @@ function loadChunks(files, idx) {
   return yieldToMain(300).then(() => {
     try {
       const chunk = require('../data/' + files[idx]);
-      console.log('[DEBUG] 加载分片文件 ' + files[idx] + ', 条数:', (chunk && chunk.length) || 0);
+      // 分片已加载
       if (!DATA.projectNumbers) DATA.projectNumbers = [];
-      DATA.projectNumbers.push.apply(DATA.projectNumbers, chunk);
+      DATA.projectNumbers = DATA.projectNumbers.concat(chunk);
     } catch (e) {
       console.error('chunk load error:', files[idx], e);
     }
@@ -251,30 +247,44 @@ function getPendingOrders() {
 }
 
 function getPendingOrderStats() {
-  var orders = DATA.pendingOrders || [];
-  var typeStats = {};
-  var totalOrders = 0;
-  var totalQuantity = 0;
+  const ACTIVE_STATUSES = ['计划施工', '正在施工'];
+  const CHIP_COLORS = {
+    '未能安装':   { bg: '#fee2e2', text: '#dc2626' },
+    '未安排施工': { bg: '#fef3c7', text: '#b45309' },
+    '计划施工':   { bg: '#dbeafe', text: '#2563eb' },
+    '正在施工':   { bg: '#d1fae5', text: '#047857' },
+    '未完成':     { bg: '#f1f5f9', text: '#64748b' },
+    '未知':       { bg: '#ede9fe', text: '#7c3aed' },
+  };
+  const CHIP_DEFAULT_COLOR = { bg: '#ccfbf1', text: '#0f766e' };
 
-  var summaryQty = 0;
-  for (var i = 0; i < orders.length; i++) {
+  const orders = DATA.pendingOrders || [];
+  const typeStats = {};
+  let totalOrders = 0;
+  let totalQuantity = 0;
+  let activeCount = 0;
+
+  let summaryQty = 0;
+  for (let i = 0; i < orders.length; i++) {
     if (orders[i].type === '合计') {
       summaryQty = Number(orders[i].quantity) || 0;
       break;
     }
   }
 
-  for (var j = 0; j < orders.length; j++) {
-    var o = orders[j];
+  for (let j = 0; j < orders.length; j++) {
+    const o = orders[j];
     if (!o.orderName && o.type !== '合计') continue;
 
-    var t = o.status || o.type || '未知';
+    const t = o.status || o.type || '未知';
     typeStats[t] = (typeStats[t] || 0) + 1;
     totalOrders++;
 
-    var qty = Number(o.quantity);
+    let qty = Number(o.quantity);
     if (!qty || qty <= 0) qty = 1;
     totalQuantity += qty;
+
+    if (ACTIVE_STATUSES.indexOf(t) !== -1) activeCount++;
   }
 
   if (summaryQty > 0) {
@@ -282,7 +292,12 @@ function getPendingOrderStats() {
     totalQuantity = summaryQty;
   }
 
-  return { total: totalOrders, totalQuantity: totalQuantity, typeStats: typeStats };
+  const chipList = Object.keys(typeStats).map(function(type) {
+    const c = CHIP_COLORS[type] || CHIP_DEFAULT_COLOR;
+    return { type, count: typeStats[type], bg: c.bg, color: c.text };
+  });
+
+  return { total: totalOrders, totalQuantity, typeStats, activeCount, chipList };
 }
 
 function getProjectStats() {
@@ -310,7 +325,6 @@ function getProjectStats() {
 
 function searchProjects({ keyword, installType, deviceModel, status, isPurchased, sourceSheet, projectNo }) {
   let list = DATA.projectNumbers || [];
-  console.log('[DEBUG] searchProjects: DATA.projectNumbers 条数:', (DATA.projectNumbers && DATA.projectNumbers.length) || 0, '来源:', DATA._usingImportedProjects ? '导入' : '内置');
   if (keyword) {
     const kw = keyword.toLowerCase();
     const searchFields = ['demandNo', 'customerProjectName', 'accountManager', 'contactPerson', 'networkElementNo', 'newProjectNo', 'originalProjectNo'];
