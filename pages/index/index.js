@@ -13,7 +13,8 @@ Page({
     projectStats: { total: 0, statusStats: {}, sheetCount: 0 },
     statusStatsArray: [],
     // 新增：首页有意义的数据
-    activeOrderCount: 0,      // 活跃工单数（计划施工+正在施工）
+    activeOrderCount: 0,      // 活跃工单数（关键字判定）
+    urgentCount: 0,           // 紧急工单数（计划施工+正在施工）
     completionRate: 0,        // 工程完工率
     recentOrders: [],         // 最近 3 条待做工单
     hasCharts: false,
@@ -58,11 +59,14 @@ Page({
         return { status: k, count: ss[k], idx: i };
       });
       that.formatImportTime();
+      var ts = orderStats.typeStats || {};
+      var urgentCount = (ts['计划施工'] || 0) + (ts['正在施工'] || 0);
       that.setData({
         orderStats: orderStats,
         projectStats: projectStats,
         statusStatsArray: statusStatsArray,
         activeOrderCount: orderStats.activeCount,
+        urgentCount: urgentCount,
         completionRate: rate,
         recentOrders: recentOrders,
         loading: false,
@@ -318,7 +322,12 @@ Page({
         return;
       }
       if (ordNew) {
-        this.setData({ orderStats: data.getPendingOrderStats() });
+        var os = data.getPendingOrderStats();
+        var ts = os.typeStats || {};
+        this.setData({
+          orderStats: os,
+          urgentCount: (ts['计划施工'] || 0) + (ts['正在施工'] || 0),
+        });
       }
       this.drawChart();
       return;
