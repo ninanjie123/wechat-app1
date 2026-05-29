@@ -66,19 +66,23 @@ function matchColumn(columnName, fieldMap) {
   return fieldMap[trimmed] || null;
 }
 
-// 模糊列名匹配：遍历别名列表，按包含关系匹配
+// 模糊列名匹配：遍历别名列表，取最长命中（避免"安装数量"被"数量"误匹配）
 function fuzzyMatchColumn(columnName, aliasList) {
   var trimmed = String(columnName || '').trim().toLowerCase();
   if (!trimmed) return null;
+  var bestField = null;
+  var bestLen = 0;
   for (var i = 0; i < aliasList.length; i++) {
     var entry = aliasList[i];
     for (var j = 0; j < entry.aliases.length; j++) {
-      if (trimmed.indexOf(entry.aliases[j].toLowerCase()) !== -1) {
-        return entry.field;
+      var alias = entry.aliases[j].toLowerCase();
+      if (trimmed.indexOf(alias) !== -1 && alias.length > bestLen) {
+        bestField = entry.field;
+        bestLen = alias.length;
       }
     }
   }
-  return null;
+  return bestField;
 }
 
 function normalizeRow(row, fieldMap) {
