@@ -75,7 +75,13 @@
     <!-- ═══════════ 工单类型分布 ═══════════ -->
     <view class="card tappable {{cardEnter ? 'card--enter' : ''}}" style="animation-delay:80ms;" bindtap="goToOrders">
       <view class="card__header">
-        <text class="card__tag card__tag--teal">待做工单</text>
+        <view class="flex align-center">
+          <view class="card__icon-wrap card__icon-wrap--teal">
+            <image class="card__icon" src="/icons/clipboard.svg" mode="aspectFit" />
+          </view>
+          <text class="card__title">待做工单</text>
+          <view class="card__badge" wx:if="{{orderStats.total > 0}}">{{orderStats.total}}</view>
+        </view>
         <text class="card__action">查看全部 →</text>
       </view>
       <view class="card__body">
@@ -90,7 +96,13 @@
     <!-- ═══════════ 工程进度 ═══════════ -->
     <view class="card tappable {{cardEnter ? 'card--enter' : ''}}" style="animation-delay:160ms;" bindtap="goToProjects">
       <view class="card__header">
-        <text class="card__tag card__tag--purple">工程编号</text>
+        <view class="flex align-center">
+          <view class="card__icon-wrap card__icon-wrap--purple">
+            <image class="card__icon" src="/icons/folder.svg" mode="aspectFit" />
+          </view>
+          <text class="card__title">工程编号</text>
+          <view class="card__badge" wx:if="{{projectStats.total > 0}}">{{projectStats.total}}</view>
+        </view>
         <text class="card__action">查看全部 →</text>
       </view>
       <view class="card__body">
@@ -114,7 +126,12 @@
     <!-- ═══════════ 饼图 ═══════════ -->
     <view class="card {{cardEnter ? 'card--enter' : ''}}" style="animation-delay:240ms;" wx:if="{{hasCharts}}">
       <view class="card__header">
-        <text class="card__title">工单类型分布</text>
+        <view class="flex align-center">
+          <view class="card__icon-wrap card__icon-wrap--teal">
+            <image class="card__icon" src="/icons/chart.svg" mode="aspectFit" />
+          </view>
+          <text class="card__title">工单类型分布</text>
+        </view>
       </view>
       <view class="chart-wrap">
         <canvas wx:if="{{chartVisible}}" type="2d" id="chart-canvas" class="chart-canvas" bindtouchstart="onChartTouch"></canvas>
