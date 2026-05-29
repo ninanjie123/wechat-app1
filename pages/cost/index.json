@@ -2,6 +2,6 @@
   "usingComponents": {"ai-assistant": "/components/ai-assistant/index"},
   "navigationBarTitleText": "项目清算",
   "enablePullDownRefresh": true,
-  "backgroundTextStyle": "light",
+  "backgroundTextStyle": "dark",
   "backgroundColor": "#f7f8fa"
 }
