@@ -311,8 +311,9 @@ Page({
     this.refreshStats();
   },
 
-    onPullDownRefresh: function() {
+  onPullDownRefresh: function() {
     this.refreshStats();
+    this.formatImportTime();
   },
 
   onHide: function() {
