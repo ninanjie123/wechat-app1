@@ -64,7 +64,7 @@
             </view>
             <view class="urgent-item__meta">
               <text class="urgent-item__device" wx:if="{{item.deviceType}}">{{item.deviceType}}</text>
-              <text class="urgent-item__qty" wx:if="{{item.quantity}}"> · {{item.quantity}} 台</text>
+              <text class="urgent-item__qty"> · {{item.quantity || 1}} 台</text>
             </view>
             <view class="urgent-item__progress">{{item.progress}}</view>
           </view>
