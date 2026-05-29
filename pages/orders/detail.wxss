@@ -78,10 +78,16 @@
 .detail-field + .detail-field {
   border-top: 1rpx solid var(--color-border-light);
 }
+.detail-field--wrap {
+  align-items: flex-start;
+}
 .detail-field__label {
   font-size: var(--text-sm);
   color: var(--color-text-tertiary);
   flex-shrink: 0;
+}
+.detail-field--wrap .detail-field__label {
+  padding-top: 2rpx;
 }
 .detail-field__value {
   font-size: var(--text-base);
@@ -92,6 +98,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.detail-field__value--wrap {
+  white-space: normal;
+  word-break: break-all;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.5;
 }
 
 /* 空状态 */

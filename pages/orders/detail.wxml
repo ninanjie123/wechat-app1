@@ -26,9 +26,9 @@
     <view class="detail-section">
       <text class="detail-section__title">基本信息</text>
       <view class="detail-fields">
-        <view class="detail-field" wx:for="{{basicFields}}" wx:key="label">
+        <view class="detail-field {{item.wrap ? 'detail-field--wrap' : ''}}" wx:for="{{basicFields}}" wx:key="label">
           <text class="detail-field__label">{{item.label}}</text>
-          <text class="detail-field__value">{{item.value}}</text>
+          <text class="detail-field__value {{item.wrap ? 'detail-field__value--wrap' : ''}}">{{item.value}}</text>
         </view>
       </view>
     </view>
@@ -37,9 +37,9 @@
     <view class="detail-section">
       <text class="detail-section__title">施工信息</text>
       <view class="detail-fields">
-        <view class="detail-field" wx:for="{{techFields}}" wx:key="label">
+        <view class="detail-field {{item.wrap ? 'detail-field--wrap' : ''}}" wx:for="{{techFields}}" wx:key="label">
           <text class="detail-field__label">{{item.label}}</text>
-          <text class="detail-field__value">{{item.value}}</text>
+          <text class="detail-field__value {{item.wrap ? 'detail-field__value--wrap' : ''}}">{{item.value}}</text>
         </view>
       </view>
     </view>
