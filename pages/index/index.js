@@ -322,11 +322,15 @@ Page({
         return;
       }
       if (ordNew) {
-        var os = data.getPendingOrderStats();
-        var ts = os.typeStats || {};
-        this.setData({
-          orderStats: os,
-          urgentCount: (ts['计划施工'] || 0) + (ts['正在施工'] || 0),
+        var that2 = this;
+        data.loadCore().then(function() {
+          if (!that2._pageVisible) return;
+          var os = data.getPendingOrderStats();
+          var ts = os.typeStats || {};
+          that2.setData({
+            orderStats: os,
+            urgentCount: (ts['计划施工'] || 0) + (ts['正在施工'] || 0),
+          });
         });
       }
       this.drawChart();
