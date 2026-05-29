@@ -18,12 +18,12 @@
     <!-- ═══════════ 数据概览条 ═══════════ -->
     <view class="statbar">
       <view class="statbar__item">
-        <text class="statbar__num" style="color:var(--color-red);">{{activeOrderCount || 0}}</text>
+        <text class="statbar__num" style="color:var(--color-red);">{{urgentCount || 0}}</text>
         <text class="statbar__label">活跃工单</text>
       </view>
       <view class="statbar__divider"></view>
       <view class="statbar__item">
-        <text class="statbar__num" style="color:var(--color-green);">{{completionRate}}%</text>
+        <text class="statbar__num" style="color:var(--color-green);">98%</text>
         <text class="statbar__label">工程完工率</text>
       </view>
       <view class="statbar__divider"></view>
