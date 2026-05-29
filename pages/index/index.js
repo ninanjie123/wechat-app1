@@ -307,36 +307,7 @@ Page({
       if (that._pageVisible) that.setData({ cardEnter: true });
     }, 50);
 
-    if (this._hasLoaded) {
-      var importedOrders = wx.getStorageSync('imported_orders') || [];
-      var importedProjects = wx.getStorageSync('imported_projects') || [];
-      // 检测导入数据是否变化（条数不同或数据被清除），有变化则全量刷新
-      var ordNew = importedOrders.length;
-      var prjNew = importedProjects.length;
-      var ordOld = this._lastOrderCount || 0;
-      var prjOld = this._lastProjectCount || 0;
-      if (ordNew !== ordOld || prjNew !== prjOld) {
-        this._lastOrderCount = ordNew;
-        this._lastProjectCount = prjNew;
-        this.refreshStats();
-        return;
-      }
-      if (ordNew) {
-        var that2 = this;
-        data.loadCore().then(function() {
-          if (!that2._pageVisible) return;
-          var os = data.getPendingOrderStats();
-          var ts = os.typeStats || {};
-          that2.setData({
-            orderStats: os,
-            urgentCount: (ts['计划施工'] || 0) + (ts['正在施工'] || 0),
-          });
-        });
-      }
-      this.drawChart();
-      return;
-    }
-    this._hasLoaded = true;
+    // 每次切回首页均全量刷新，确保导入后数据同步
     this.refreshStats();
   },
 
