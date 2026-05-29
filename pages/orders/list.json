@@ -1,4 +1,6 @@
 {
   "usingComponents": {"ai-assistant": "/components/ai-assistant/index"},
-  "navigationBarTitleText": "待做工单"
+  "navigationBarTitleText": "待做工单",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

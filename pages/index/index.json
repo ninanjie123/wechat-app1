@@ -1,4 +1,6 @@
 {
   "usingComponents": {"ai-assistant": "/components/ai-assistant/index"},
-  "navigationBarTitleText": "CPE工单管理"
+  "navigationBarTitleText": "CPE工单管理",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

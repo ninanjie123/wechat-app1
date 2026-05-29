@@ -70,7 +70,7 @@ Page({
         completionRate: rate,
         recentOrders: recentOrders,
         loading: false,
-      }, function() { that.drawChart(); });
+      }, function() { that.drawChart(); wx.stopPullDownRefresh(); });
     };
 
     if (storedOrders && storedOrders.length) {
@@ -308,6 +308,10 @@ Page({
     }, 50);
 
     // 每次切回首页均全量刷新，确保导入后数据同步
+    this.refreshStats();
+  },
+
+    onPullDownRefresh: function() {
     this.refreshStats();
   },
 

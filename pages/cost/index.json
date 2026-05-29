@@ -1,4 +1,6 @@
 {
   "usingComponents": {"ai-assistant": "/components/ai-assistant/index"},
-  "navigationBarTitleText": "项目清算"
+  "navigationBarTitleText": "项目清算",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

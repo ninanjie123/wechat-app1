@@ -1,4 +1,6 @@
 {
   "usingComponents": {"ai-assistant": "/components/ai-assistant/index"},
-  "navigationBarTitleText": "工程编号查询"
+  "navigationBarTitleText": "工程编号查询",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }
