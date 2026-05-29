@@ -80,7 +80,6 @@
             <image class="card__icon" src="/icons/clipboard.svg" mode="aspectFit" />
           </view>
           <text class="card__title">待做工单</text>
-          <view class="card__badge" wx:if="{{orderStats.total > 0}}">{{orderStats.total}}</view>
         </view>
         <text class="card__action">查看全部 →</text>
       </view>
@@ -101,7 +100,6 @@
             <image class="card__icon" src="/icons/folder.svg" mode="aspectFit" />
           </view>
           <text class="card__title">工程编号</text>
-          <view class="card__badge" wx:if="{{projectStats.total > 0}}">{{projectStats.total}}</view>
         </view>
         <text class="card__action">查看全部 →</text>
       </view>
