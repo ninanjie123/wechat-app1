@@ -103,7 +103,7 @@ Page({
 
   onShow: function() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 1 });
+      this.getTabBar().setData({ selected: 1, visible: true });
     }
     if (this._hasLoaded) {
       // 轻量刷新：检查导入数据是否有变化

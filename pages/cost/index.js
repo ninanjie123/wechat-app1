@@ -113,7 +113,7 @@ Page({
 
   onShow: function() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 3 });
+      this.getTabBar().setData({ selected: 3, visible: true });
     }
     // 避免每次切 Tab 都重新加载数据
     if (this._loaded) {

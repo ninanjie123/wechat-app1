@@ -29,7 +29,7 @@ Component({
   methods: {
     syncVisible() {
       var pages = getCurrentPages();
-      // 页面栈为空时稍后重试，避免刚 reLaunch 时获取不到正确的页面
+      // 页面栈为空时延迟重试（reLaunch 后过渡期）
       if (!pages.length) {
         var that = this;
         wx.nextTick(function() {
@@ -48,8 +48,12 @@ Component({
       if (isTab) {
         var idx = tabPaths.indexOf(route);
         this.setData({ visible: true, selected: idx });
-      } else {
-        this.setData({ visible: false });
+      } else if (pages.length >= 2) {
+        // 非 tab 页（如详情页）：仅当确实从 tab 页导航进来时才隐藏
+        var prevRoute = '/' + pages[pages.length - 2].route;
+        if (tabPaths.indexOf(prevRoute) !== -1) {
+          this.setData({ visible: false });
+        }
       }
     },
 

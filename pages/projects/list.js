@@ -113,7 +113,7 @@ Page({
 
   onShow: function() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 2 });
+      this.getTabBar().setData({ selected: 2, visible: true });
     }
     if (this._hasLoaded) {
       var imported = wx.getStorageSync('imported_projects');
