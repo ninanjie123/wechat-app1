@@ -102,7 +102,7 @@ Page({
     }).catch(function(err) {
       console.error('数据加载失败:', err);
       wx.showToast({ title: '数据加载失败', icon: 'none' });
-      that.setData({ loading: false }, function() { wx.stopPullDownRefresh(); });
+      that.setData({ loading: false }, function() { setTimeout(function() { wx.stopPullDownRefresh(); }, 600); });
     });
   },
 
@@ -218,7 +218,7 @@ Page({
       }
       summary.totalAmount = fmtMoney(summary.cpe * g.cpeCost + summary.board * g.boardCost + summary.uplink * g.uplinkCost);
 
-      that.setData({ projectStats: statsList, statsSummary: summary }, function() { wx.stopPullDownRefresh(); });
+      that.setData({ projectStats: statsList, statsSummary: summary }, function() { setTimeout(function() { wx.stopPullDownRefresh(); }, 600); });
     });
   },
 

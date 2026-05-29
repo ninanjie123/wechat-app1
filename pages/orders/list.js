@@ -63,11 +63,11 @@ Page({
           typeOptions: opts.orderTypes,
           deviceTypeOptions: opts.orderDeviceTypes,
           loading: false,
-        }, function() { wx.stopPullDownRefresh(); });
+        }, function() { setTimeout(function() { wx.stopPullDownRefresh(); }, 600); });
       }).catch(function(err) {
         console.error('数据加载失败:', err);
         wx.showToast({ title: '数据加载失败', icon: 'none' });
-        that.setData({ loading: false }, function() { wx.stopPullDownRefresh(); });
+        that.setData({ loading: false }, function() { setTimeout(function() { wx.stopPullDownRefresh(); }, 600); });
       });
       return;
     }
@@ -91,7 +91,7 @@ Page({
       typeOptions: Object.keys(typeSet),
       deviceTypeOptions: Object.keys(deviceSet),
       loading: false,
-    }, function() { wx.stopPullDownRefresh(); });
+    }, function() { setTimeout(function() { wx.stopPullDownRefresh(); }, 600); });
   },
 
     onPullDownRefresh: function() {

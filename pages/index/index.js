@@ -70,7 +70,7 @@ Page({
         completionRate: rate,
         recentOrders: recentOrders,
         loading: false,
-      }, function() { that.drawChart(); wx.stopPullDownRefresh(); });
+      }, function() { that.drawChart(); setTimeout(function() { wx.stopPullDownRefresh(); }, 600); });
     };
 
     if (storedOrders && storedOrders.length) {

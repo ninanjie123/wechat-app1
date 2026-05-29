@@ -97,10 +97,10 @@ Page({
         projects: withStatusClass(data.searchProjects({})),
         projectNos: opts.projectNos.sort(),
         loading: false,
-      }, function() { wx.stopPullDownRefresh(); });
+      }, function() { setTimeout(function() { wx.stopPullDownRefresh(); }, 600); });
     }).catch(function(err) {
       console.error('数据加载失败:', err);
-      that.setData({ loading: false }, function() { wx.stopPullDownRefresh(); });
+      that.setData({ loading: false }, function() { setTimeout(function() { wx.stopPullDownRefresh(); }, 600); });
     });
   },
 
