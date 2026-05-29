@@ -290,16 +290,16 @@ function getPendingOrderStats() {
     typeStats[t] = (typeStats[t] || 0) + 1;
     totalOrders++;
 
-    let qty = Number(o.installQuantity || o.quantity);
-    if (!qty || qty <= 0) qty = 1;
-    totalQuantity += qty;
+    // 设备总数：累加非合计行的安装数量（无默认值，不累加合计行自身避免重复）
+    if (o.type !== '合计') {
+      totalQuantity += Number(o.installQuantity || o.quantity || 0);
+    }
 
     if (isActiveStatus(t)) activeCount++;
   }
 
   if (summaryQty > 0) {
     totalOrders = summaryQty;
-    totalQuantity = summaryQty;
   }
 
   const chipList = Object.keys(typeStats).map(function(type) {
