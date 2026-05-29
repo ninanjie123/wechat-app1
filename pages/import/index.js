@@ -33,15 +33,16 @@ const PROJECT_FIELD_MAP = {
   '备注': 'remark',
 };
 
-const ORDER_FIELD_MAP = {
-  '工单名称': 'orderName',
-  '施工进度': 'progress',
-  '设备类型': 'deviceType',
-  '状态': 'status',
-  '类型': 'type',
-  '数量': 'quantity',
-  '安装数量': 'installQuantity',
-};
+// Excel 列名 → 数据字段映射（支持精确匹配 + 模糊包含匹配）
+const ORDER_FIELD_ALIASES = [
+  { field: 'orderName',  aliases: ['工单名称', '名称', '站点名称', '站点', '客户名称'] },
+  { field: 'progress',   aliases: ['施工进度', '进度', '当前进度', '安装进度'] },
+  { field: 'deviceType', aliases: ['设备类型', '型号', '设备型号', '终端类型', 'CPE型号'] },
+  { field: 'status',     aliases: ['状态', '当前状态', '安装状态', '施工状态'] },
+  { field: 'type',       aliases: ['类型', '工单类型', '分类'] },
+  { field: 'quantity',   aliases: ['数量', '总数', '总计'] },
+  { field: 'installQuantity', aliases: ['安装数量', '安装台数', '实际数量', '实装数量'] },
+];
 
 const COST_FIELD_MAP = {
   '名称': 'name',
@@ -59,6 +60,27 @@ const COLLECTION_MAP = {
   costs: 'costs',
 };
 
+function matchColumn(columnName, fieldMap) {
+  var trimmed = String(columnName || '').trim();
+  if (!trimmed) return null;
+  return fieldMap[trimmed] || null;
+}
+
+// 模糊列名匹配：遍历别名列表，按包含关系匹配
+function fuzzyMatchColumn(columnName, aliasList) {
+  var trimmed = String(columnName || '').trim().toLowerCase();
+  if (!trimmed) return null;
+  for (var i = 0; i < aliasList.length; i++) {
+    var entry = aliasList[i];
+    for (var j = 0; j < entry.aliases.length; j++) {
+      if (trimmed.indexOf(entry.aliases[j].toLowerCase()) !== -1) {
+        return entry.field;
+      }
+    }
+  }
+  return null;
+}
+
 function normalizeRow(row, fieldMap) {
   var result = {};
   var keys = Object.keys(row);
@@ -67,6 +89,22 @@ function normalizeRow(row, fieldMap) {
     if (!key || key === 'null' || key.indexOf('__EMPTY') === 0) continue;
     var mapped = fieldMap[key.trim()] || key.trim();
     result[mapped] = row[key];
+  }
+  return result;
+}
+
+// 使用别名列表的模糊匹配版 normalizeRow
+function fuzzyNormalizeRow(row, aliasList) {
+  var result = {};
+  var keys = Object.keys(row);
+  for (var i = 0; i < keys.length; i++) {
+    var key = keys[i];
+    if (!key || key === 'null' || key.indexOf('__EMPTY') === 0) continue;
+    var mapped = fuzzyMatchColumn(key, aliasList) || key.trim();
+    // 防止同名字段被多次覆盖（多个别名命中同一 field 时，保留首次值）
+    if (result[mapped] === undefined) {
+      result[mapped] = row[key];
+    }
   }
   return result;
 }
@@ -86,7 +124,7 @@ function parseProjects(workbook, sheetName) {
 
 function parseOrders(workbook, sheetName) {
   var rows = parseSheetToArray(workbook, sheetName);
-  return rows.map(function(r) { return normalizeRow(r, ORDER_FIELD_MAP); })
+  return rows.map(function(r) { return fuzzyNormalizeRow(r, ORDER_FIELD_ALIASES); })
     .filter(function(r) { return r.orderName || r.type === '合计'; });
 }
 

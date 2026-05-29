@@ -49,7 +49,7 @@
       <view class="card__header">
         <view class="flex align-center">
           <view class="bell-wrap"><image class="bell-icon" src="/icons/lingdang.svg" mode="aspectFit" /></view>
-          <text class="card__title">紧急待处理</text>
+          <text class="card__title">最近工单</text>
           <view class="card__badge" wx:if="{{activeOrderCount > 0}}">{{activeOrderCount}}</view>
         </view>
         <text class="card__action" bindtap="goToOrders">查看全部 →</text>
@@ -64,7 +64,7 @@
             </view>
             <view class="urgent-item__meta">
               <text class="urgent-item__device" wx:if="{{item.deviceType}}">{{item.deviceType}}</text>
-              <text class="urgent-item__qty"> · {{item.installQuantity || item.quantity || 1}} 台</text>
+              <text class="urgent-item__qty"> · {{item.quantity || 1}} 台</text>
             </view>
             <view class="urgent-item__progress">{{item.progress}}</view>
           </view>

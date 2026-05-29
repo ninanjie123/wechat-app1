@@ -6,9 +6,6 @@ const PIE_COLORS = [
   '#f9c9a8', '#a8d8c8', '#e8c4d0', '#b5c9e8', '#f5d5c6',
 ];
 
-// 活跃状态：需要关注
-const ACTIVE_STATUSES = ['计划施工', '正在施工'];
-
 Page({
   data: {
     loading: true,
@@ -18,7 +15,7 @@ Page({
     // 新增：首页有意义的数据
     activeOrderCount: 0,      // 活跃工单数（计划施工+正在施工）
     completionRate: 0,        // 工程完工率
-    recentOrders: [],         // 最近 3 条活跃工单
+    recentOrders: [],         // 最近 3 条待做工单
     hasCharts: false,
     chartLegend: [],
     chartVisible: true,       // 控制 canvas native 组件显隐，避免导航时悬浮
@@ -26,25 +23,25 @@ Page({
     updateTimes: [],          // 三类数据的更新时间 [{label, timeStr}]
   },
 
-  // 提取最近活跃工单（最多 3 条）
+  // 提取最近待做工单（最多 3 条）
   extractRecentOrders: function(orders) {
-    var active = [];
+    var list = [];
     for (var i = 0; i < orders.length; i++) {
       var o = orders[i];
-      if (!o.orderName || !o.progress) continue;
-      var t = o.status || o.type || '';
-      if (ACTIVE_STATUSES.indexOf(t) !== -1) {
-        active.push({
-          name: o.orderName.length > 28 ? o.orderName.slice(0, 28) + '…' : o.orderName,
-          progress: o.progress.length > 32 ? o.progress.slice(0, 32) + '…' : o.progress,
-          deviceType: o.deviceType || '',
-          status: t,
-          quantity: o.installQuantity || o.quantity || 1,
-        });
-        if (active.length >= 3) break;
-      }
+      // 只要有工单名称就纳入，不强制要求进度和特定状态
+      if (!o.orderName) continue;
+      var statusText = o.status || o.type || '待处理';
+      var progressText = o.progress || '';
+      list.push({
+        name: o.orderName.length > 28 ? o.orderName.slice(0, 28) + '…' : o.orderName,
+        progress: progressText.length > 32 ? progressText.slice(0, 32) + '…' : (progressText || '暂无进度'),
+        deviceType: o.deviceType || '',
+        status: statusText,
+        quantity: o.installQuantity || o.quantity || 1,
+      });
+      if (list.length >= 3) break;
     }
-    return active;
+    return list;
   },
 
   refreshStats: function() {

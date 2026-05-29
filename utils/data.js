@@ -246,8 +246,18 @@ function getPendingOrders() {
   return DATA.pendingOrders || [];
 }
 
+function isActiveStatus(status) {
+  var s = String(status || '').toLowerCase();
+  if (!s) return false;
+  // 包含否定/完成字样 → 非活跃
+  if (s.indexOf('未') !== -1 || s.indexOf('完成') !== -1 || s.indexOf('失败') !== -1 || s.indexOf('取消') !== -1) return false;
+  // 包含施工/进行/计划 → 活跃
+  if (s.indexOf('施工') !== -1 || s.indexOf('进行') !== -1 || s.indexOf('计划') !== -1) return true;
+  // 未知状态默认非活跃
+  return false;
+}
+
 function getPendingOrderStats() {
-  const ACTIVE_STATUSES = ['计划施工', '正在施工'];
   const CHIP_COLORS = {
     '未能安装':   { bg: '#fee2e2', text: '#dc2626' },
     '未安排施工': { bg: '#fef3c7', text: '#b45309' },
@@ -284,7 +294,7 @@ function getPendingOrderStats() {
     if (!qty || qty <= 0) qty = 1;
     totalQuantity += qty;
 
-    if (ACTIVE_STATUSES.indexOf(t) !== -1) activeCount++;
+    if (isActiveStatus(t)) activeCount++;
   }
 
   if (summaryQty > 0) {
