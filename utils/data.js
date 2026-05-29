@@ -267,7 +267,7 @@ function getPendingOrderStats() {
   let summaryQty = 0;
   for (let i = 0; i < orders.length; i++) {
     if (orders[i].type === '合计') {
-      summaryQty = Number(orders[i].quantity) || 0;
+      summaryQty = Number(orders[i].installQuantity || orders[i].quantity) || 0;
       break;
     }
   }
@@ -280,7 +280,7 @@ function getPendingOrderStats() {
     typeStats[t] = (typeStats[t] || 0) + 1;
     totalOrders++;
 
-    let qty = Number(o.quantity);
+    let qty = Number(o.installQuantity || o.quantity);
     if (!qty || qty <= 0) qty = 1;
     totalQuantity += qty;
 

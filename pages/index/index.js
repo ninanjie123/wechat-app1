@@ -39,7 +39,7 @@ Page({
           progress: o.progress.length > 32 ? o.progress.slice(0, 32) + '…' : o.progress,
           deviceType: o.deviceType || '',
           status: t,
-          quantity: o.quantity || 1,
+          quantity: o.installQuantity || o.quantity || 1,
         });
         if (active.length >= 3) break;
       }

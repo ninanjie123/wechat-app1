@@ -40,6 +40,7 @@ const ORDER_FIELD_MAP = {
   '状态': 'status',
   '类型': 'type',
   '数量': 'quantity',
+  '安装数量': 'installQuantity',
 };
 
 const COST_FIELD_MAP = {

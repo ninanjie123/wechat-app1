@@ -29,7 +29,7 @@ Page({
     const techFields = [
       { label: '施工进度', value: addSpacing(order.progress || '未填写'), wrap: true },
       { label: '设备类型', value: addSpacing(order.deviceType || '未填写') },
-      { label: '数量', value: String(order.quantity || 1) + ' 台' },
+      { label: '数量', value: String(order.installQuantity || order.quantity || 1) + ' 台' },
     ];
 
     this.setData({ loading: false, order, basicFields, techFields });

@@ -69,7 +69,7 @@
         <view class="order-card__meta">
           <text wx:if="{{item.deviceType}}">{{item.deviceType}}</text>
           <text wx:if="{{item.deviceType}}"> · </text>
-          <text>{{item.quantity || 1}} 台</text>
+          <text>{{item.installQuantity || item.quantity || 1}} 台</text>
         </view>
         <view class="order-card__progress" wx:if="{{item.progress}}">
           <text>{{item.progress}}</text>

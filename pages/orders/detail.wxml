@@ -19,7 +19,7 @@
     <!-- 标题 -->
     <view class="detail-hero">
       <text class="detail-hero__title">{{order.orderName}}</text>
-      <text class="detail-hero__subtitle">{{order.deviceType || '未分类'}} · {{order.quantity || 1}} 台</text>
+      <text class="detail-hero__subtitle">{{order.deviceType || '未分类'}} · {{order.installQuantity || order.quantity || 1}} 台</text>
     </view>
 
     <!-- 基本信息 -->
