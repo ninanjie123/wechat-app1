@@ -290,9 +290,9 @@ function getPendingOrderStats() {
     typeStats[t] = (typeStats[t] || 0) + 1;
     totalOrders++;
 
-    // 设备总数：严格累加非合计行的安装数量，不回落旧数量列
+    // 设备总数：累加非合计行的安装数量（安装数量优先，空缺回退数量列兼容旧数据）
     if (o.type !== '合计') {
-      totalQuantity += Number(o.installQuantity || 0);
+      totalQuantity += Number(o.installQuantity || o.quantity || 0);
     }
 
     if (isActiveStatus(t)) activeCount++;
