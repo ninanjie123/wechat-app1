@@ -49,7 +49,7 @@
       <view class="card__header">
         <view class="flex align-center">
           <view class="bell-wrap"><image class="bell-icon" src="/icons/lingdang.svg" mode="aspectFit" /></view>
-          <text class="card__title">最近工单</text>
+          <text class="card__title">紧急待处理</text>
           <view class="card__badge" wx:if="{{activeOrderCount > 0}}">{{activeOrderCount}}</view>
         </view>
         <text class="card__action" bindtap="goToOrders">查看全部 →</text>

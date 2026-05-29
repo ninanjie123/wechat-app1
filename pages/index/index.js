@@ -23,20 +23,21 @@ Page({
     updateTimes: [],          // 三类数据的更新时间 [{label, timeStr}]
   },
 
-  // 提取最近待做工单（最多 3 条）
+  // 提取紧急待处理工单（状态为计划施工/正在施工，最多 3 条）
   extractRecentOrders: function(orders) {
+    var ACTIVE = ['计划施工', '正在施工'];
     var list = [];
     for (var i = 0; i < orders.length; i++) {
       var o = orders[i];
-      // 只要有工单名称就纳入，不强制要求进度和特定状态
       if (!o.orderName) continue;
-      var statusText = o.status || o.type || '待处理';
+      var t = o.status || o.type || '';
+      if (ACTIVE.indexOf(t) === -1) continue;
       var progressText = o.progress || '';
       list.push({
         name: o.orderName.length > 28 ? o.orderName.slice(0, 28) + '…' : o.orderName,
         progress: progressText.length > 32 ? progressText.slice(0, 32) + '…' : (progressText || '暂无进度'),
         deviceType: o.deviceType || '',
-        status: statusText,
+        status: t,
         quantity: o.installQuantity || o.quantity || 1,
       });
       if (list.length >= 3) break;
